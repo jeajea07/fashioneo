@@ -4,9 +4,9 @@ import {
   collection, doc, getDoc, getDocs, setDoc, updateDoc, query, where, limit,
   serverTimestamp,
 } from 'firebase/firestore';
-import { ref, uploadString, getDownloadURL } from 'firebase/storage';
 
-import { db, storage } from './firebase';
+import { db } from './firebase';
+import { uploadDataUrl } from './photoUpload';
 
 import type { User, UserChanges } from '@/types/user';
 
@@ -94,23 +94,7 @@ export async function findFreeUsername(base: string, myUid: string): Promise<str
   return candidate;
 }
 
-// Envoie la photo de profil (data URL déjà réduite) et renvoie l'URL à enregistrer.
-// Si Storage n'est pas disponible (plan gratuit Spark), on garde la petite
-// image en data URL directement dans le profil (environ 30 Ko).
+// Envoie la photo de profil (data URL déjà réduite) et renvoie l'URL à enregistrer
 export async function uploadAvatar(uid: string, dataUrl: string): Promise<string> {
-  try {
-    const avatarRef = ref(storage, `avatars/${uid}/avatar.jpg`);
-    const upload = async () => {
-      await uploadString(avatarRef, dataUrl, 'data_url');
-      return await getDownloadURL(avatarRef);
-    };
-    // Storage réessaie longtemps en cas de problème : on abandonne après 20 s
-    const timeout = new Promise<never>((_, reject) =>
-      setTimeout(() => reject(new Error('timeout')), 20000)
-    );
-    return await Promise.race([upload(), timeout]);
-  } catch (error) {
-    console.warn('Storage indisponible, photo gardée dans Firestore :', error);
-    return dataUrl;
-  }
+  return uploadDataUrl(`avatars/${uid}/avatar.jpg`, dataUrl);
 }

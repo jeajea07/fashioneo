@@ -4,10 +4,10 @@ import { collection, getDocs, query, where } from 'firebase/firestore';
 
 import { db } from './firebase';
 
-import type { Clothes } from '@/types/clothes';
+import type { Listing } from '@/types/listing';
 
-// Statut d'une annonce (ajouté par l'écran Vendre ; absent = en vente)
-export type ClothesWithStatus = Clothes & { status?: 'en_vente' | 'reserve' | 'vendu' };
+// Ancien nom gardé pour les pages existantes
+export type ClothesWithStatus = Listing;
 
 // Les annonces d'un vendeur, les plus récentes d'abord.
 // (tri fait ici pour éviter de créer un index composite dans Firestore)

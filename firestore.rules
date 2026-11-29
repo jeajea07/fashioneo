@@ -18,12 +18,25 @@ service cloud.firestore {
     // Annonces : catalogue public, seul le vendeur modifie / supprime
     match /clothings/{id} {
       allow read: if true;
-      allow create: if signedIn() && request.resource.data.sellerId == request.auth.uid;
-      allow update, delete: if isOwner(resource.data.sellerId);
+      allow create: if signedIn()
+        && request.resource.data.sellerId == request.auth.uid
+        && validListing(request.resource.data);
+      allow update: if isOwner(resource.data.sellerId)
+        && request.resource.data.sellerId == resource.data.sellerId
+        && validListing(request.resource.data);
+      allow delete: if isOwner(resource.data.sellerId);
+    }
+
+    // Une annonce correcte : titre, prix > 0, 1 à 6 photos
+    function validListing(data) {
+      return data.title is string && data.title.size() >= 3 && data.title.size() <= 60
+        && data.price is number && data.price > 0
+        && data.imageUrls is list && data.imageUrls.size() >= 1 && data.imageUrls.size() <= 6;
     }
 
     match /clothingHistory/{id} {
-      allow read, create: if signedIn();
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.sellerId == request.auth.uid;
     }
 
     match /favorites/{id}     { allow read, write: if signedIn(); }
