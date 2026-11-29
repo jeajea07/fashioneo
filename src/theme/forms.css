@@ -1,0 +1,158 @@
+/* src/theme/forms.css — formulaires des pages Profil / Paramètres / Vente (préfixe pf-) */
+
+.pf-page {
+  max-width: 520px;
+  min-height: 100%;
+  margin: 0 auto;
+  padding-bottom: 40px;
+  background: var(--surface);
+}
+
+.pf-panel {
+  margin: 16px 18px 0;
+  padding: 18px;
+  border-radius: 20px;
+  background: white;
+  box-shadow: 0 6px 18px rgba(69, 9, 32, 0.07);
+}
+
+.pf-panel h3 {
+  margin: 0 0 10px;
+  color: var(--berry-crush);
+  font-size: 0.95rem;
+}
+
+.pf-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pf-two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.pf-label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--night-bordeaux);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.pf-input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid rgba(165, 56, 96, 0.25);
+  border-radius: 12px;
+  outline: none;
+  background: var(--surface);
+  color: var(--night-bordeaux);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.pf-input:focus {
+  border-color: var(--berry-crush);
+}
+
+.pf-input[readonly] {
+  opacity: 0.6;
+}
+
+textarea.pf-input {
+  resize: none;
+}
+
+.pf-counter {
+  align-self: flex-end;
+  color: rgba(69, 9, 32, 0.45);
+  font-size: 0.7rem;
+  font-weight: 400;
+}
+
+.pf-error {
+  min-height: 1em;
+  margin: 0;
+  color: #bd244b;
+  font-size: 0.78rem;
+}
+
+.pf-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--berry-crush);
+  color: white;
+  font: inherit;
+  font-weight: 700;
+}
+
+.pf-btn:disabled {
+  opacity: 0.7;
+}
+
+.pf-btn ion-spinner {
+  color: white;
+}
+
+.pf-btn.ghost {
+  border: 1px solid rgba(165, 56, 96, 0.3);
+  background: transparent;
+  color: var(--berry-crush);
+}
+
+.pf-btn.danger {
+  background: #bd244b;
+}
+
+.pf-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pf-chip {
+  padding: 8px 14px;
+  border: 1px solid rgba(165, 56, 96, 0.25);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--night-bordeaux);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.pf-chip.active {
+  border-color: var(--night-bordeaux);
+  background: var(--night-bordeaux);
+  color: white;
+}
+
+.pf-color {
+  width: 36px;
+  height: 36px;
+  border: 2px solid rgba(69, 9, 32, 0.15);
+  border-radius: 50%;
+}
+
+.pf-color.active {
+  border-color: var(--berry-crush);
+  box-shadow: 0 0 0 3px white, 0 0 0 5px var(--berry-crush);
+}
+
+.pf-hint {
+  margin: 8px 0 0;
+  color: rgba(69, 9, 32, 0.55);
+  font-size: 0.75rem;
+}

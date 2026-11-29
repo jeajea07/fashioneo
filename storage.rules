@@ -1,0 +1,21 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isImageOfOwner(uid) {
+      return request.auth != null && request.auth.uid == uid
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+
+    match /avatars/{uid}/{file} {
+      allow read: if true;
+      allow write: if isImageOfOwner(uid);
+    }
+
+    match /clothings/{uid}/{file} {
+      allow read: if true;
+      allow write: if isImageOfOwner(uid);
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}

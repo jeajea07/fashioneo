@@ -1,0 +1,46 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+
+    // Profils : lisibles par les membres connectés, modifiables par leur propriétaire
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create: if isOwner(uid) && request.resource.data.email == request.auth.token.email;
+      allow update: if isOwner(uid)
+        && request.resource.data.email == resource.data.email
+        && request.resource.data.verified == resource.data.verified
+        && request.resource.data.rating == resource.data.rating;
+      allow delete: if false;
+    }
+
+    // Annonces : catalogue public, seul le vendeur modifie / supprime
+    match /clothings/{id} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.sellerId == request.auth.uid
+        && validListing(request.resource.data);
+      allow update: if isOwner(resource.data.sellerId)
+        && request.resource.data.sellerId == resource.data.sellerId
+        && validListing(request.resource.data);
+      allow delete: if isOwner(resource.data.sellerId);
+    }
+
+    // Une annonce correcte : titre, prix > 0, 1 à 6 photos
+    function validListing(data) {
+      return data.title is string && data.title.size() >= 3 && data.title.size() <= 60
+        && data.price is number && data.price > 0
+        && data.imageUrls is list && data.imageUrls.size() >= 1 && data.imageUrls.size() <= 6;
+    }
+
+    match /clothingHistory/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.sellerId == request.auth.uid;
+    }
+
+    match /favorites/{id}     { allow read, write: if signedIn(); }
+    match /notifications/{id} { allow read, write: if signedIn(); }
+    match /pushTokens/{id}    { allow read, write: if signedIn(); }
+  }
+}
