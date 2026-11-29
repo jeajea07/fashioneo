@@ -1,7 +1,8 @@
 <!-- src/components/PageHeader.vue — en-tête des sous-pages : retour + titre -->
 <template>
   <header class="page-header fo-header-gradient">
-    <button class="round" aria-label="Retour" @click="goBack">
+    <span v-if="noBack" class="spacer" />
+    <button v-else class="round" aria-label="Retour" @click="goBack">
       <ion-icon :icon="arrowBackOutline" />
     </button>
     <img src="/logo.png" alt="fashioneo" class="logo" />
@@ -19,7 +20,13 @@
 import { IonIcon, useIonRouter } from '@ionic/vue';
 import { arrowBackOutline } from 'ionicons/icons';
 
-const props = defineProps<{ title: string; eyebrow?: string; subtitle?: string; fallback?: string }>();
+const props = defineProps<{
+  title: string;
+  eyebrow?: string;
+  subtitle?: string;
+  fallback?: string;
+  noBack?: boolean;
+}>();
 
 const ionRouter = useIonRouter();
 

@@ -8,8 +8,10 @@ import ChatPage from '../views/ChatPage.vue';
 import DeliveriesPage from '../views/DeliveriesPage.vue';
 import AuthPage from '../views/AuthPage.vue';
 import EditProfilePage from '../views/EditProfilePage.vue';
+import MyListingPage from '../views/MyListingPage.vue';
 import ProfilePage from '../views/ProfilePage.vue';
 import PublicProfilePage from '../views/PublicProfilePage.vue';
+import SellPage from '../views/SellPage.vue';
 import SettingsPage from '../views/SettingsPage.vue';
 import { useAuth, waitForAuth } from '@/composables/useAuth';
 
@@ -27,6 +29,10 @@ const routes: RouteRecordRaw[] = [
   { path: '/profile/edit', name: 'EditProfile', component: EditProfilePage },
   { path: '/settings', name: 'Settings', component: SettingsPage },
   { path: '/sellers/:id', name: 'PublicProfile', component: PublicProfilePage },
+
+  // Vente
+  { path: '/sell', name: 'Sell', component: SellPage },
+  { path: '/my-clothes/:id', name: 'MyListing', component: MyListingPage },
 ];
 
 const router = createRouter({

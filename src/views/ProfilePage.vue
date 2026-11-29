@@ -61,10 +61,14 @@
                   :is-favorite="favorites.includes(item.id)"
                   :is-mine="true"
                   @favorite="toggleFavorite"
-                  @open="openDetail"
+                  @open="openMine"
                 />
                 <span v-if="item.status === 'vendu'" class="fo-badge status sold">Vendu</span>
                 <span v-else-if="item.status === 'reserve'" class="fo-badge status">Réservé</span>
+                <div class="card-actions">
+                  <button @click="router.push('/my-clothes/' + item.id + '?edit=1')">Modifier</button>
+                  <button @click="onDelete(item)">Supprimer</button>
+                </div>
               </div>
             </div>
           </section>
@@ -82,7 +86,7 @@
                 :is-favorite="true"
                 :is-mine="item.sellerId === profile.id"
                 @favorite="toggleFavorite"
-                @open="openDetail"
+                @open="(id: string) => (item.sellerId === profile?.id ? openMine(id) : openDetail(id))"
               />
             </div>
           </section>
@@ -117,7 +121,7 @@
 <script setup lang="ts">
 import type { RefresherCustomEvent } from '@ionic/vue';
 import {
-  IonPage, IonContent, IonIcon, IonRefresher, IonRefresherContent, IonSkeletonText, IonSpinner,
+  alertController, IonPage, IonContent, IonIcon, IonRefresher, IonRefresherContent, IonSkeletonText, IonSpinner,
   onIonViewWillEnter,
 } from '@ionic/vue';
 import { cubeOutline, settingsOutline } from 'ionicons/icons';
@@ -134,6 +138,8 @@ import { mockClothes } from '@/data/mockClothes';
 import { styleColors } from '@/data/profileOptions';
 import type { ClothesWithStatus } from '@/services/profileService';
 import { getClothingsBySeller } from '@/services/profileService';
+import { deleteListing } from '@/services/sellService';
+import { sellErrorMessage } from '@/utils/sellErrors';
 
 const router = useRouter();
 const { profile, firebaseUser, reloadProfile } = useAuth();
@@ -194,6 +200,35 @@ async function onRefresh(event: RefresherCustomEvent) {
 
 function openDetail(id: string) {
   router.push('/clothes/' + id);
+}
+
+// Mes annonces s'ouvrent dans la page de gestion (modifier, statut, supprimer)
+function openMine(id: string) {
+  router.push('/my-clothes/' + id);
+}
+
+async function onDelete(item: ClothesWithStatus) {
+  const alert = await alertController.create({
+    header: 'Supprimer cette annonce ?',
+    message: 'Elle sera retirée de ton profil et du catalogue.',
+    buttons: [
+      { text: 'Annuler', role: 'cancel' },
+      {
+        text: 'Supprimer',
+        role: 'destructive',
+        handler: async () => {
+          try {
+            await deleteListing(item);
+            listings.value = listings.value.filter((c) => c.id !== item.id);
+            showToast('Annonce supprimée');
+          } catch (error) {
+            showToast(sellErrorMessage(error));
+          }
+        },
+      },
+    ],
+  });
+  await alert.present();
 }
 
 function goSell() {
@@ -336,6 +371,24 @@ function goSell() {
   position: absolute;
   top: 40px;
   left: 8px;
+}
+
+.card-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.card-actions button {
+  flex: 1;
+  padding: 8px 4px;
+  border: 0;
+  border-radius: 10px;
+  background: #fff0ef;
+  color: var(--berry-crush);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
 }
 
 .status.sold {
