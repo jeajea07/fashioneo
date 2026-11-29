@@ -6,6 +6,8 @@ import HomePage from '../views/HomePage.vue';
 import CheckoutPage from '../views/CheckoutPage.vue';
 import ChatPage from '../views/ChatPage.vue';
 import DeliveriesPage from '../views/DeliveriesPage.vue';
+import AuthPage from '../views/AuthPage.vue';
+import { useAuth, waitForAuth } from '@/composables/useAuth';
 
 const routes: RouteRecordRaw[] = [
   { path: '/', redirect: '/home' },
@@ -14,11 +16,24 @@ const routes: RouteRecordRaw[] = [
   { path: '/checkout/:id', name: 'Checkout', component: CheckoutPage },
   { path: '/chat/:clothingId/:buyerId', name: 'Chat', component: ChatPage },
   { path: '/deliveries', name: 'Deliveries', component: DeliveriesPage },
+
+  // Connexion / profil (seule page accessible sans être connecté : /auth)
+  { path: '/auth', name: 'Auth', component: AuthPage, meta: { public: true } },
 ];
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes,
+});
+
+// Protection des pages : il faut être connecté, sauf sur /auth
+router.beforeEach(async (to) => {
+  await waitForAuth(); // attend que Firebase ait restauré la session
+  const { isLoggedIn } = useAuth();
+
+  if (!to.meta.public && !isLoggedIn.value) return '/auth';
+  if (to.name === 'Auth' && isLoggedIn.value) return '/home';
+  return true;
 });
 
 export default router;

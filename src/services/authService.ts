@@ -1,5 +1,6 @@
 // src/services/authService.ts
 // Connexion / inscription avec Firebase Authentication
+import { FirebaseError } from 'firebase/app';
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
@@ -12,20 +13,27 @@ import {
   updatePassword,
   EmailAuthProvider,
 } from 'firebase/auth';
-import { FirebaseError } from 'firebase/app';
+import type { User as FirebaseUser } from 'firebase/auth';
+
 import { auth } from './firebase';
 import {
   createUserProfile, defaultProfile, findFreeUsername, getUserProfile, makeUsername,
 } from './userService';
 
+import type { User } from '@/types/user';
+
 // "Jeannie Rakoto Be" -> prénom "Jeannie", nom "Rakoto Be"
-export function splitFullName(fullName: string) {
+export function splitFullName(fullName: string): { firstName: string; lastName: string } {
   const parts = fullName.trim().split(/\s+/);
   return { firstName: parts[0] ?? '', lastName: parts.slice(1).join(' ') };
 }
 
 // Crée le profil Firestore s'il n'existe pas encore (inscription, 1re connexion Google...)
-export async function ensureUserProfile(uid: string, email: string, fullName: string) {
+export async function ensureUserProfile(
+  uid: string,
+  email: string,
+  fullName: string
+): Promise<User | null> {
   const existing = await getUserProfile(uid);
   if (existing) return existing;
 
@@ -37,36 +45,40 @@ export async function ensureUserProfile(uid: string, email: string, fullName: st
 }
 
 // Inscription : compte Firebase Auth + document users/{uid}
-export async function register(fullName: string, email: string, password: string) {
+export async function register(
+  fullName: string,
+  email: string,
+  password: string
+): Promise<FirebaseUser> {
   const credential = await createUserWithEmailAndPassword(auth, email.trim(), password);
   await updateProfile(credential.user, { displayName: fullName.trim() });
   await ensureUserProfile(credential.user.uid, email.trim(), fullName);
   return credential.user;
 }
 
-export async function login(email: string, password: string) {
+export async function login(email: string, password: string): Promise<FirebaseUser> {
   const credential = await signInWithEmailAndPassword(auth, email.trim(), password);
   return credential.user;
 }
 
 // Google : fonctionne dans le navigateur seulement (la popup est bloquée dans l'APK)
-export async function loginWithGoogle() {
+export async function loginWithGoogle(): Promise<FirebaseUser> {
   const credential = await signInWithPopup(auth, new GoogleAuthProvider());
   const user = credential.user;
   await ensureUserProfile(user.uid, user.email ?? '', user.displayName ?? '');
   return user;
 }
 
-export async function logout() {
+export async function logout(): Promise<void> {
   await signOut(auth);
 }
 
-export async function resetPassword(email: string) {
+export async function resetPassword(email: string): Promise<void> {
   await sendPasswordResetEmail(auth, email.trim());
 }
 
 // Firebase demande de retaper l'ancien mot de passe avant d'en mettre un nouveau
-export async function changePassword(oldPassword: string, newPassword: string) {
+export async function changePassword(oldPassword: string, newPassword: string): Promise<void> {
   const user = auth.currentUser;
   if (!user || !user.email) throw new Error('Non connecté');
   const credential = EmailAuthProvider.credential(user.email, oldPassword);

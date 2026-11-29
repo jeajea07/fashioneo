@@ -1,12 +1,14 @@
 // src/composables/useAuth.ts
 // État de connexion partagé par toute l'application
+import type { User as FirebaseUser } from 'firebase/auth';
+import { onAuthStateChanged } from 'firebase/auth';
 import { computed, ref } from 'vue';
-import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
-import { auth } from '@/services/firebase';
-import * as authService from '@/services/authService';
-import { updateUserProfile } from '@/services/userService';
+
 import { currentUser } from '@/data/currentUser';
-import { User, UserChanges } from '@/types/user';
+import * as authService from '@/services/authService';
+import { auth } from '@/services/firebase';
+import { updateUserProfile } from '@/services/userService';
+import type { User, UserChanges } from '@/types/user';
 
 // En dehors de la fonction : le même état pour toutes les pages
 const firebaseUser = ref<FirebaseUser | null>(null);
@@ -55,11 +57,15 @@ onAuthStateChanged(auth, async (user) => {
 });
 
 // Attendre que Firebase sache si quelqu'un est connecté (utilisé par le router)
-export function waitForAuth() {
+export function waitForAuth(): Promise<void> {
   return readyPromise;
 }
 
-export function useAuth() {
+export function useAuth(): ReturnType<typeof createAuthApi> {
+  return createAuthApi();
+}
+
+function createAuthApi() {
   const isLoggedIn = computed(() => firebaseUser.value !== null);
 
   async function signUp(fullName: string, email: string, password: string) {

@@ -5,13 +5,22 @@ import {
   serverTimestamp,
 } from 'firebase/firestore';
 import { ref, uploadString, getDownloadURL } from 'firebase/storage';
+
 import { db, storage } from './firebase';
-import { User, UserChanges } from '@/types/user';
+
+import type { User, UserChanges } from '@/types/user';
 
 const usersRef = collection(db, 'users');
 
 // Valeurs par défaut d'un nouveau profil
-export function defaultProfile(uid: string, email: string, firstName: string, lastName: string) {
+export type NewUserProfile = Omit<User, 'createdAt' | 'updatedAt'>;
+
+export function defaultProfile(
+  uid: string,
+  email: string,
+  firstName: string,
+  lastName: string
+): NewUserProfile {
   return {
     id: uid,
     firstName,
@@ -22,9 +31,9 @@ export function defaultProfile(uid: string, email: string, firstName: string, la
     city: '',
     bio: '',
     imageUrl: '',
-    preferredColor: [] as string[],
-    preferredSizes: [] as string[],
-    preferredCategories: [] as number[],
+    preferredColor: [],
+    preferredSizes: [],
+    preferredCategories: [],
     verified: false,
     rating: 0,
     reviewCount: 0,
@@ -36,8 +45,8 @@ export function defaultProfile(uid: string, email: string, firstName: string, la
 // Crée le document users/{uid}
 export async function createUserProfile(
   uid: string,
-  data: ReturnType<typeof defaultProfile>
-) {
+  data: NewUserProfile
+): Promise<void> {
   await setDoc(doc(db, 'users', uid), {
     ...data,
     createdAt: serverTimestamp(),
@@ -53,7 +62,7 @@ export async function getUserProfile(uid: string): Promise<User | null> {
 }
 
 // Modifie quelques champs du profil
-export async function updateUserProfile(uid: string, changes: UserChanges) {
+export async function updateUserProfile(uid: string, changes: UserChanges): Promise<void> {
   await updateDoc(doc(db, 'users', uid), { ...changes, updatedAt: serverTimestamp() });
 }
 
