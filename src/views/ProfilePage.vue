@@ -131,10 +131,10 @@ import { useRouter } from 'vue-router';
 import ClothesCard from '@/components/ClothesCard.vue';
 import ProfileHeader from '@/components/ProfileHeader.vue';
 import { useAuth } from '@/composables/useAuth';
+import { useCatalog } from '@/composables/useCatalog';
 import { useFavorites } from '@/composables/useFavorites';
 import { useToast } from '@/composables/useToast';
 import { categories } from '@/data/categories';
-import { mockClothes } from '@/data/mockClothes';
 import { styleColors } from '@/data/profileOptions';
 import type { ClothesWithStatus } from '@/services/profileService';
 import { getClothingsBySeller } from '@/services/profileService';
@@ -153,9 +153,10 @@ const loadError = ref(false);
 
 const soldCount = computed(() => listings.value.filter((c) => c.status === 'vendu').length);
 
-// Favoris : on cherche les pièces dans mes annonces et dans le catalogue de l'accueil
+// Favoris : on cherche les pièces dans le catalogue (Firestore)
+const { items: catalog } = useCatalog();
 const favoriteClothes = computed(() => {
-  const all = [...listings.value, ...mockClothes];
+  const all = catalog.value;
   return favorites.value
     .map((id) => all.find((c) => c.id === id))
     .filter((c): c is ClothesWithStatus => c !== undefined);

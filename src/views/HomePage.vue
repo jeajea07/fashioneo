@@ -61,6 +61,10 @@
         </div>
 
         <!-- 2. Liste vide -->
+        <p v-else-if="allClothes.length === 0" class="empty">
+          Aucune pièce en vente pour le moment.<br />
+          Touche « Vendre » pour publier la première !
+        </p>
         <p v-else-if="filteredClothes.length === 0" class="empty">
           Aucune pièce ne correspond à ta recherche.
         </p>
@@ -109,7 +113,7 @@ import HomeWelcome from '@/components/HomeWelcome.vue';
 import HomeSearch from '@/components/HomeSearch.vue';
 import FilterChips from '@/components/FilterChips.vue';
 import ClothesCard from '@/components/ClothesCard.vue';
-import { mockClothes } from '@/data/mockClothes';
+import { useCatalog } from '@/composables/useCatalog';
 import { currentUser } from '@/data/currentUser';
 import { categories } from '@/data/categories';
 import { useToast } from '@/composables/useToast';
@@ -135,18 +139,22 @@ const conditions = ['Tout état', 'Neuf importé', 'Occasion'];
 const selectedCategory = ref('Tous');
 const selectedCondition = ref('Tout état');
 
-// Liste des vêtements et état de chargement
-// (mockClothes est réactif : une modification ou suppression sur la page détail se voit ici)
-const allClothes = mockClothes;
-const loading = ref(true);
+// Liste des vêtements (Firestore, mise à jour en temps réel) et état de chargement
+const { items, loading } = useCatalog();
+
+// On n'affiche pas les pièces vendues ou réservées des autres vendeurs
+const allClothes = computed(() =>
+  items.value.filter(
+    (item) => !item.status || item.status === 'en_vente' || item.sellerId === user.id
+  )
+);
 
 // Pagination : on affiche 4 pièces à la fois
 const pageSize = 4;
 const visibleCount = ref(pageSize);
 
 onMounted(() => {
-  // Enregistre ce téléphone pour recevoir les push
-  // (à déplacer juste après la connexion quand le login sera prêt)
+  // Enregistre ce téléphone pour recevoir les push (l'utilisateur est connecté ici)
   registerPush(user.id, {
     onReceive: (message) => showToast(message),
     onOpen: (data) => {
@@ -155,11 +163,6 @@ onMounted(() => {
       }
     },
   }).catch(() => {});
-
-  // Simule un chargement de 1 seconde au démarrage (plus tard : Firestore)
-  setTimeout(() => {
-    loading.value = false;
-  }, 1000);
 });
 
 // Les vêtements qui correspondent à la recherche et aux filtres
@@ -167,7 +170,7 @@ const filteredClothes = computed(() => {
   const keyword = searchKeyword.value.trim().toLowerCase();
   const categoryId = categories.indexOf(selectedCategory.value);
 
-  return allClothes.filter((item) => {
+  return allClothes.value.filter((item) => {
     const matchKeyword = item.title.toLowerCase().includes(keyword);
     const matchCategory = categoryId === 0 || item.categoryId === categoryId;
 
@@ -189,9 +192,9 @@ function onNotifications() {
   showToast('Les notifications arrivent bientôt.');
 }
 
-// Provisoire : l'avatar ouvre le tableau des livraisons (sera accessible depuis le profil)
+// L'avatar ouvre le profil (les livraisons sont accessibles depuis le profil)
 function onAvatar() {
-  router.push('/deliveries');
+  router.replace('/profile');
 }
 
 function onSearch(keyword: string) {
@@ -231,12 +234,10 @@ function onInfinite(event: InfiniteScrollCustomEvent) {
   }, 500);
 }
 
-// Pull-to-refresh : on remet la liste au début
+// Pull-to-refresh : la liste est déjà à jour en temps réel, on revient juste au début
 function onRefresh(event: RefresherCustomEvent) {
-  setTimeout(() => {
-    visibleCount.value = pageSize;
-    event.target.complete(); // cache le petit cercle de chargement
-  }, 1000);
+  visibleCount.value = pageSize;
+  setTimeout(() => event.target.complete(), 400); // cache le petit cercle de chargement
 }
 </script>
 

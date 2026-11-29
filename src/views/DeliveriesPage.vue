@@ -132,13 +132,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed } from 'vue';
+import { ref, reactive, computed, onMounted, onUnmounted } from 'vue';
+import type { Unsubscribe } from 'firebase/firestore';
 import { useRouter } from 'vue-router';
 import { IonPage, IonContent, IonModal, IonInput, IonButton, alertController } from '@ionic/vue';
 import HomeHeader from '@/components/HomeHeader.vue';
 import FilterChips from '@/components/FilterChips.vue';
-import { mockDeliveries } from '@/data/mockDeliveries';
-import { addChatMessage, conversationId } from '@/data/mockChats';
+import { sendChatMessage } from '@/services/chatService';
+import { deleteDelivery, listenSellerDeliveries, updateDelivery } from '@/services/deliveryService';
 import { currentUser } from '@/data/currentUser';
 import { sendNotification } from '@/services/notificationService';
 import { useToast } from '@/composables/useToast';
@@ -147,10 +148,21 @@ import { Delivery } from '@/types/delivery';
 const router = useRouter();
 const { showToast } = useToast();
 
-// Seulement les livraisons de MES ventes
-const myDeliveries = computed(() =>
-  mockDeliveries.filter((delivery) => delivery.sellerId === currentUser.id)
-);
+// Seulement les livraisons de MES ventes (Firestore, en temps réel)
+const myDeliveries = ref<Delivery[]>([]);
+let unsubscribe: Unsubscribe | null = null;
+
+onMounted(() => {
+  unsubscribe = listenSellerDeliveries(
+    currentUser.id,
+    (list) => (myDeliveries.value = list),
+    (error) => {
+      console.error(error);
+      showToast('Livraisons indisponibles. Vérifie ta connexion.');
+    }
+  );
+});
+onUnmounted(() => unsubscribe?.());
 
 // ---------- Petites fonctions d'affichage ----------
 function format(amount: number) {
@@ -199,7 +211,7 @@ function closeEdit() {
 }
 
 // sendTotal = true : on envoie aussi le total au client par chat + push
-function save(sendTotal: boolean) {
+async function save(sendTotal: boolean) {
   const delivery = editing.value;
   if (!delivery) return;
 
@@ -214,23 +226,29 @@ function save(sendTotal: boolean) {
     return;
   }
 
-  // Plus tard : updateDoc(doc(db, 'deliveries', delivery.id), ...)
-  delivery.deliveryFee = fee;
-  delivery.paymentReference = form.reference.trim();
-  delivery.deliveryStatus = form.status === 'Terminé' ? 'termine' : 'en_cours';
+  const changes = {
+    deliveryFee: fee,
+    paymentReference: form.reference.trim(),
+    deliveryStatus: (form.status === 'Terminé' ? 'termine' : 'en_cours') as Delivery['deliveryStatus'],
+  };
 
-  if (sendTotal) {
-    sendTotalToBuyer(delivery);
-    showToast('Total envoyé au client.');
-  } else {
-    showToast('Livraison modifiée.');
+  try {
+    await updateDelivery(delivery.id, changes);
+    if (sendTotal) {
+      await sendTotalToBuyer({ ...delivery, ...changes });
+      showToast('Total envoyé au client.');
+    } else {
+      showToast('Livraison modifiée.');
+    }
+    closeEdit();
+  } catch (error) {
+    console.error(error);
+    showToast('Modification non enregistrée. Vérifie ta connexion.');
   }
-
-  closeEdit();
 }
 
 // Envoie le détail du total dans le chat, avec une notification push
-function sendTotalToBuyer(delivery: Delivery) {
+async function sendTotalToBuyer(delivery: Delivery) {
   const fee = delivery.deliveryFee ?? 0;
   const totalAmount = delivery.productPrice + fee;
 
@@ -241,7 +259,13 @@ function sendTotalToBuyer(delivery: Delivery) {
     `• Total à payer : ${format(totalAmount)} Ar\n` +
     `Comment préfères-tu payer : Mvola, Orange Money ou à la livraison ?`;
 
-  addChatMessage(conversationId(delivery.clothingId, delivery.buyerId), currentUser.id, text);
+  await sendChatMessage({
+    clothingId: delivery.clothingId,
+    sellerId: delivery.sellerId,
+    buyerId: delivery.buyerId,
+    senderId: currentUser.id,
+    text,
+  });
 
   sendNotification({
     userId: delivery.buyerId,
@@ -264,10 +288,9 @@ async function confirmDelete(delivery: Delivery) {
         text: 'Supprimer',
         role: 'destructive',
         handler: () => {
-          // Plus tard : deleteDoc(doc(db, 'deliveries', delivery.id))
-          const index = mockDeliveries.findIndex((d) => d.id === delivery.id);
-          if (index !== -1) mockDeliveries.splice(index, 1);
-          showToast('Livraison supprimée.');
+          deleteDelivery(delivery.id)
+            .then(() => showToast('Livraison supprimée.'))
+            .catch(() => showToast('Suppression impossible. Vérifie ta connexion.'));
         },
       },
     ],

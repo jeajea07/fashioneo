@@ -10,7 +10,8 @@
           @notifications="showToast('Les notifications arrivent bientôt.')"
         />
 
-        <p v-if="!clothes" class="empty">Cette annonce n'existe plus.</p>
+        <p v-if="!clothes && loading" class="empty">Chargement…</p>
+        <p v-else-if="!clothes" class="empty">Cette annonce n'existe plus.</p>
 
         <template v-else>
           <!-- Galerie de photos : on fait glisser avec le doigt -->
@@ -41,7 +42,7 @@
           </div>
 
           <!-- ============ VERSION : ANNONCE D'UN AUTRE VENDEUR ============ -->
-          <div v-if="!isMine" class="content">
+          <div class="content">
             <div class="title-row">
               <h1 class="title">{{ clothes.title }}</h1>
               <p class="price">{{ clothes.price.toLocaleString('fr-FR') }} Ar</p>
@@ -66,17 +67,23 @@
 
             <!-- Carte du vendeur -->
             <div class="seller">
-              <div class="seller-avatar">{{ seller.name.charAt(0) }}</div>
+              <div class="seller-avatar">
+                <img v-if="seller.imageUrl" :src="seller.imageUrl" :alt="seller.name" />
+                <template v-else>{{ seller.name.charAt(0) }}</template>
+              </div>
               <div class="seller-info">
                 <strong>{{ seller.name }}</strong>
-                <small>{{ seller.handle }} · {{ seller.city }}</small>
+                <small>{{ seller.handle }}<template v-if="seller.city"> · {{ seller.city }}</template></small>
               </div>
-              <button class="seller-btn" @click="showToast('Le profil arrive bientôt.')">
+              <button class="seller-btn" @click="router.push('/sellers/' + clothes.sellerId)">
                 Voir le profil
               </button>
             </div>
 
-            <ion-button expand="block" color="primary" @click="buy">
+            <p v-if="clothes.status && clothes.status !== 'en_vente'" class="unavailable">
+              Cette pièce est {{ clothes.status === 'vendu' ? 'déjà vendue' : 'réservée' }}.
+            </p>
+            <ion-button expand="block" color="primary" :disabled="clothes.status === 'vendu'" @click="buy">
               Acheter
             </ion-button>
             <ion-button expand="block" color="secondary" @click="makeOffer">
@@ -100,57 +107,6 @@
             </button>
           </div>
 
-          <!-- ============ VERSION : MA PROPRE ANNONCE ============ -->
-          <div v-else class="content">
-            <span class="fo-badge fo-badge--own">Mon annonce</span>
-            <h2 class="section-title">Modifier mon annonce</h2>
-
-            <ion-button expand="block" fill="outline" color="primary" @click="changePhoto">
-              <ion-icon slot="start" :icon="cameraOutline" />
-              Changer cette photo
-            </ion-button>
-
-            <div class="form">
-              <ion-input v-model="form.title" class="fo-field" label="Titre" label-placement="floating" fill="outline" />
-              <ion-textarea
-                v-model="form.description"
-                class="fo-field"
-                label="Description"
-                label-placement="floating"
-                fill="outline"
-                :rows="3"
-              />
-              <ion-input v-model="form.price" class="fo-field" type="number" label="Prix (Ar)" label-placement="floating" fill="outline" />
-              <ion-input v-model="form.size" class="fo-field" label="Taille" label-placement="floating" fill="outline" />
-              <ion-input v-model="form.color" class="fo-field" label="Couleur" label-placement="floating" fill="outline" />
-            </div>
-
-            <p class="form-label">État</p>
-            <div class="chips-box">
-              <FilterChips
-                :options="['Occasion', 'Neuf importé']"
-                :selected="form.condition"
-                @select="(value: string) => (form.condition = value)"
-              />
-            </div>
-
-            <p class="form-label">Catégorie</p>
-            <div class="chips-box">
-              <FilterChips
-                :options="categories.slice(1)"
-                :selected="form.category"
-                @select="(value: string) => (form.category = value)"
-              />
-            </div>
-
-            <ion-button expand="block" color="primary" @click="saveChanges">
-              Enregistrer les modifications
-            </ion-button>
-            <ion-button expand="block" fill="outline" color="danger" @click="confirmDelete">
-              <ion-icon slot="start" :icon="trashOutline" />
-              Supprimer l'annonce
-            </ion-button>
-          </div>
         </template>
       </div>
     </ion-content>
@@ -158,55 +114,42 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import {
-  IonPage,
-  IonContent,
-  IonIcon,
-  IonButton,
-  IonInput,
-  IonTextarea,
-  alertController,
-} from '@ionic/vue';
-import { heart, heartOutline, cameraOutline, trashOutline } from 'ionicons/icons';
+import { IonPage, IonContent, IonIcon, IonButton, alertController } from '@ionic/vue';
+import { heart, heartOutline } from 'ionicons/icons';
 import HomeHeader from '@/components/HomeHeader.vue';
-import FilterChips from '@/components/FilterChips.vue';
-import { mockClothes } from '@/data/mockClothes';
-import { mockSellers } from '@/data/mockSellers';
 import { currentUser } from '@/data/currentUser';
 import { categories } from '@/data/categories';
 import { useToast } from '@/composables/useToast';
-import { useCamera } from '@/composables/useCamera';
 import { useFavorites } from '@/composables/useFavorites';
+import { useCatalog } from '@/composables/useCatalog';
+import { userInfo } from '@/composables/useUsers';
+import { bumpCounter } from '@/services/clothingService';
 import { sendOfferNotification } from '@/services/notificationService';
 
 const route = useRoute();
 const router = useRouter();
 const { showToast } = useToast();
-const { takePhoto } = useCamera();
 const { favorites, toggleFavorite } = useFavorites();
+const { findById, loading } = useCatalog();
 
 // L'annonce demandée : l'id est dans l'adresse (/clothes/3)
 const id = route.params.id as string;
-const clothes = computed(() => mockClothes.find((item) => item.id === id) ?? null);
+const clothes = computed(() => findById(id));
 
-// Quelle version afficher ? Si le vendeur est l'utilisateur connecté, c'est la mienne
 const isMine = computed(() => clothes.value?.sellerId === currentUser.id);
 const isFavorite = computed(() => favorites.value.includes(id));
 
-// Infos du vendeur (valeur par défaut si inconnu)
-const seller = computed(() => {
-  const sellerId = clothes.value?.sellerId ?? '';
-  return mockSellers[sellerId] ?? { name: 'Vendeur', handle: '', city: '' };
-});
+// Infos du vendeur (son profil Firestore)
+const seller = computed(() => userInfo(clothes.value?.sellerId ?? '', 'Vendeur'));
 
 const conditionLabel = computed(() =>
   clothes.value?.condition === 'neuf' ? 'Neuf importé' : 'Occasion'
 );
 const categoryLabel = computed(() => categories[clothes.value?.categoryId ?? 0]);
 const publishedDate = computed(() =>
-  clothes.value
+  clothes.value?.createdAt?.toDate
     ? clothes.value.createdAt.toDate().toLocaleDateString('fr-FR', {
         day: 'numeric',
         month: 'short',
@@ -215,32 +158,25 @@ const publishedDate = computed(() =>
     : ''
 );
 
-// ---------- Formulaire de modification (ma propre annonce) ----------
-const form = reactive({
-  title: '',
-  description: '',
-  price: '',
-  size: '',
-  color: '',
-  condition: 'Occasion',
-  category: 'Robes',
-  imageUrls: [] as string[],
-});
+const photos = computed(() => clothes.value?.imageUrls ?? []);
 
-// Remplit le formulaire avec les infos actuelles de l'annonce
-if (clothes.value) {
-  form.title = clothes.value.title;
-  form.description = clothes.value.description;
-  form.price = String(clothes.value.price);
-  form.size = clothes.value.size;
-  form.color = clothes.value.color;
-  form.condition = clothes.value.condition === 'neuf' ? 'Neuf importé' : 'Occasion';
-  form.category = categories[clothes.value.categoryId];
-  form.imageUrls = [...clothes.value.imageUrls];
-}
-
-// Photos affichées : celles du formulaire si c'est mon annonce (aperçu avant d'enregistrer)
-const photos = computed(() => (isMine.value ? form.imageUrls : clothes.value?.imageUrls ?? []));
+// Dès que l'annonce est connue :
+// - si c'est la mienne, on ouvre la page de gestion (modifier, statut, supprimer)
+// - sinon on compte une vue (une seule fois)
+let viewCounted = false;
+watch(
+  clothes,
+  (item) => {
+    if (!item) return;
+    if (item.sellerId === currentUser.id) {
+      router.replace('/my-clothes/' + id);
+    } else if (!viewCounted) {
+      viewCounted = true;
+      bumpCounter(id, 'views', 1).catch(() => {});
+    }
+  },
+  { immediate: true }
+);
 
 // ---------- Galerie ----------
 const currentPhoto = ref(0);
@@ -248,15 +184,6 @@ const currentPhoto = ref(0);
 function onGalleryScroll(event: Event) {
   const gallery = event.target as HTMLElement;
   currentPhoto.value = Math.round(gallery.scrollLeft / gallery.clientWidth);
-}
-
-// Remplace la photo affichée par une nouvelle (caméra ou galerie)
-async function changePhoto() {
-  const photo = await takePhoto();
-  if (photo) {
-    form.imageUrls[currentPhoto.value] = photo;
-    showToast('Photo changée. Pense à enregistrer.');
-  }
 }
 
 // ---------- Actions ----------
@@ -313,51 +240,6 @@ async function makeOffer() {
     ],
   });
   await alert.present();
-}
-
-function saveChanges() {
-  if (!clothes.value) return;
-
-  if (!form.title.trim() || Number(form.price) <= 0) {
-    showToast('Le titre et le prix sont obligatoires.');
-    return;
-  }
-
-  // On modifie l'annonce (plus tard : updateClothing(id, changes) avec Firestore)
-  Object.assign(clothes.value, {
-    title: form.title.trim(),
-    description: form.description.trim(),
-    price: Number(form.price),
-    size: form.size.trim(),
-    color: form.color.trim(),
-    condition: form.condition === 'Neuf importé' ? 'neuf' : 'occasion',
-    categoryId: categories.indexOf(form.category),
-    imageUrls: [...form.imageUrls],
-  });
-
-  showToast('Annonce modifiée.');
-}
-
-// Demande confirmation avant de supprimer
-async function confirmDelete() {
-  const alert = await alertController.create({
-    header: 'Supprimer cette annonce ?',
-    message: 'Cette action est définitive.',
-    buttons: [
-      { text: 'Annuler', role: 'cancel' },
-      { text: 'Supprimer', role: 'destructive', handler: deleteClothes },
-    ],
-  });
-  await alert.present();
-}
-
-function deleteClothes() {
-  // Plus tard : deleteClothing(id) avec Firestore
-  const index = mockClothes.findIndex((item) => item.id === id);
-  if (index !== -1) mockClothes.splice(index, 1);
-
-  showToast('Annonce supprimée.');
-  router.replace('/home');
 }
 </script>
 
@@ -535,8 +417,26 @@ function deleteClothes() {
   height: 44px;
   border-radius: 50%;
   background: linear-gradient(135deg, var(--cotton-candy), var(--berry-crush));
+  overflow: hidden;
   color: white;
   font-weight: 700;
+}
+
+.seller-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.unavailable {
+  margin: 0 0 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #fff0ef;
+  color: var(--berry-crush);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: center;
 }
 
 .seller-info {

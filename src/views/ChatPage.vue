@@ -32,8 +32,8 @@
             </p>
 
             <div
-              v-for="(message, index) in messages"
-              :key="index"
+              v-for="message in messages"
+              :key="message.id"
               class="bubble"
               :class="message.senderId === currentUser.id ? 'bubble--me' : 'bubble--other'"
             >
@@ -63,42 +63,46 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, nextTick, onMounted } from 'vue';
+import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { IonPage, IonContent, IonFooter, IonIcon } from '@ionic/vue';
 import { sendOutline } from 'ionicons/icons';
+import type { Unsubscribe } from 'firebase/firestore';
 import HomeHeader from '@/components/HomeHeader.vue';
-import { mockClothes } from '@/data/mockClothes';
-import { mockSellers } from '@/data/mockSellers';
-import { mockChats, addChatMessage, conversationId } from '@/data/mockChats';
 import { currentUser } from '@/data/currentUser';
+import { useCatalog } from '@/composables/useCatalog';
+import { userInfo } from '@/composables/useUsers';
+import { bumpCounter } from '@/services/clothingService';
+import {
+  conversationId, ensureConversation, listenMessages, sendChatMessage,
+} from '@/services/chatService';
+import type { ChatMessage } from '@/services/chatService';
 import { sendNotification } from '@/services/notificationService';
 import { useToast } from '@/composables/useToast';
 
 const route = useRoute();
 const router = useRouter();
 const { showToast } = useToast();
+const { findById } = useCatalog();
 
 // L'adresse est /chat/idDuVêtement/idDeLAcheteur
 const clothingId = route.params.clothingId as string;
 const buyerId = route.params.buyerId as string;
 
-const clothes = computed(() => mockClothes.find((item) => item.id === clothingId) ?? null);
+const clothes = computed(() => findById(clothingId));
 const sellerId = computed(() => clothes.value?.sellerId ?? '');
 
 // Suis-je le vendeur de cette annonce ? Alors l'autre personne est l'acheteur
 const isSeller = computed(() => currentUser.id === sellerId.value);
 const otherId = computed(() => (isSeller.value ? buyerId : sellerId.value));
-const other = computed(
-  () => mockSellers[otherId.value] ?? { name: 'Utilisateur', handle: '', city: '' }
-);
+const other = computed(() => userInfo(otherId.value));
 
-// Les messages de cette conversation (partagés avec le tableau des livraisons)
+// Les messages de cette conversation (Firestore, en temps réel)
 const conversation = conversationId(clothingId, buyerId);
-const messages = computed(() => mockChats[conversation] ?? []);
+const messages = ref<ChatMessage[]>([]);
 
 const draft = ref('');
-const content = ref<any>(null);
+const content = ref<InstanceType<typeof IonContent> | null>(null);
 
 function scrollToBottom() {
   nextTick(() => content.value?.$el.scrollToBottom(300));
@@ -107,28 +111,58 @@ function scrollToBottom() {
 // Descend en bas à chaque nouveau message
 watch(() => messages.value.length, scrollToBottom);
 
-onMounted(() => {
-  // Si on arrive depuis "Faire une offre", le premier message est déjà prêt
-  const offer = route.query.offer;
-  if (offer && clothes.value) {
-    const price = Number(offer).toLocaleString('fr-FR');
-    addChatMessage(
+let unsubscribe: Unsubscribe | null = null;
+let started = false;
+
+// Dès que l'annonce est connue : on ouvre la conversation et on écoute les messages
+async function start() {
+  if (started || !clothes.value) return;
+  started = true;
+  try {
+    await ensureConversation(clothingId, sellerId.value, buyerId);
+    unsubscribe = listenMessages(
       conversation,
-      currentUser.id,
-      `Bonjour, je te propose ${price} Ar pour « ${clothes.value.title} ». Est-ce possible ?`
+      (list) => (messages.value = list),
+      (error) => {
+        console.error(error);
+        showToast('Conversation indisponible.');
+      }
     );
-    // On efface l'offre de l'adresse pour ne pas renvoyer le message en revenant sur la page
-    router.replace({ path: route.path });
+
+    // Si on arrive depuis "Faire une offre", le premier message est déjà prêt
+    const offer = route.query.offer;
+    if (offer) {
+      const price = Number(offer).toLocaleString('fr-FR');
+      await sendText(`Bonjour, je te propose ${price} Ar pour « ${clothes.value.title} ». Est-ce possible ?`);
+      // On efface l'offre de l'adresse pour ne pas renvoyer le message en revenant sur la page
+      router.replace({ path: route.path });
+    }
+  } catch (error) {
+    console.error(error);
+    started = false;
+    showToast('Conversation indisponible. Vérifie ta connexion.');
   }
+}
+
+watch(clothes, start);
+onMounted(() => {
+  start();
   scrollToBottom();
 });
+onUnmounted(() => unsubscribe?.());
 
-function send() {
-  const text = draft.value.trim();
-  if (!text) return;
+async function sendText(text: string) {
+  const isFirstMessage = messages.value.length === 0;
+  await sendChatMessage({
+    clothingId,
+    sellerId: sellerId.value,
+    buyerId,
+    senderId: currentUser.id,
+    text,
+  });
 
-  addChatMessage(conversation, currentUser.id, text);
-  draft.value = '';
+  // Nouvelle conversation : compteur "messages" de l'annonce
+  if (isFirstMessage && !isSeller.value) bumpCounter(clothingId, 'messagesCount', 1).catch(() => {});
 
   // Push à l'autre personne (sans "await" : envoyé dès que le téléphone a du réseau)
   sendNotification({
@@ -138,15 +172,16 @@ function send() {
     clothingId,
     buyerId,
   }).catch(() => {});
+}
 
-  // TEST SEULEMENT : réponse automatique du vendeur (à supprimer avec Firestore)
-  const sellerNeverReplied = !messages.value.some((m) => m.senderId !== currentUser.id);
-  if (!isSeller.value && sellerNeverReplied) {
-    setTimeout(
-      () => addChatMessage(conversation, sellerId.value, 'Bonjour ! Oui, la pièce est toujours disponible.'),
-      1500
-    );
-  }
+function send() {
+  const text = draft.value.trim();
+  if (!text || !clothes.value) return;
+  draft.value = '';
+  sendText(text).catch(() => {
+    draft.value = text; // on garde le texte pour réessayer
+    showToast('Message non envoyé. Vérifie ta connexion.');
+  });
 }
 </script>
 

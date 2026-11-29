@@ -1,7 +1,7 @@
 // src/services/clothingService.ts
 import {
   collection, doc, addDoc, getDoc, getDocs, updateDoc, deleteDoc,
-  query, orderBy, serverTimestamp,
+  query, orderBy, serverTimestamp, increment,
 } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { db, storage } from './firebase';
@@ -54,4 +54,13 @@ export async function uploadPhoto(userId: string, photoPath: string): Promise<st
   const photoRef = ref(storage, `clothings/${userId}/${Date.now()}.jpg`);
   await uploadBytes(photoRef, blob);
   return await getDownloadURL(photoRef);
+}
+
+// Compteurs affichés au vendeur (vues, favoris, messages) : +1 ou -1
+export async function bumpCounter(
+  id: string,
+  field: 'views' | 'favoritesCount' | 'messagesCount',
+  delta: 1 | -1
+): Promise<void> {
+  await updateDoc(doc(db, 'clothings', id), { [field]: increment(delta) });
 }
