@@ -1,13 +1,11 @@
 import { Timestamp } from 'firebase/firestore';
 
-export interface User{
-    id: number;
-    firstName: string;
-    lastName: string;
-    email: string;
-    password: string;
-    imageUrl: string;
-    createdAt: Timestamp;
-    preferredColor: string[];
-    favoriteClothesId: number[];
+export interface User {
+  id: string;                       // uid de Firebase Auth
+  firstName: string;
+  lastName: string;
+  email: string;
+  imageUrl: string;
+  preferredColor: string[];
+  createdAt: Timestamp;
 }
