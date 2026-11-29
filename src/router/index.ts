@@ -7,6 +7,10 @@ import CheckoutPage from '../views/CheckoutPage.vue';
 import ChatPage from '../views/ChatPage.vue';
 import DeliveriesPage from '../views/DeliveriesPage.vue';
 import AuthPage from '../views/AuthPage.vue';
+import EditProfilePage from '../views/EditProfilePage.vue';
+import ProfilePage from '../views/ProfilePage.vue';
+import PublicProfilePage from '../views/PublicProfilePage.vue';
+import SettingsPage from '../views/SettingsPage.vue';
 import { useAuth, waitForAuth } from '@/composables/useAuth';
 
 const routes: RouteRecordRaw[] = [
@@ -19,6 +23,10 @@ const routes: RouteRecordRaw[] = [
 
   // Connexion / profil (seule page accessible sans être connecté : /auth)
   { path: '/auth', name: 'Auth', component: AuthPage, meta: { public: true } },
+  { path: '/profile', name: 'Profile', component: ProfilePage },
+  { path: '/profile/edit', name: 'EditProfile', component: EditProfilePage },
+  { path: '/settings', name: 'Settings', component: SettingsPage },
+  { path: '/sellers/:id', name: 'PublicProfile', component: PublicProfilePage },
 ];
 
 const router = createRouter({

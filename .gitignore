@@ -40,5 +40,5 @@ npm-debug.log*
 
 /todo
 # Firebase CLI
-firebase-debug.log
+*-debug.log
 .firebase/

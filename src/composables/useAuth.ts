@@ -4,6 +4,7 @@ import type { User as FirebaseUser } from 'firebase/auth';
 import { onAuthStateChanged } from 'firebase/auth';
 import { computed, ref } from 'vue';
 
+import '@/services/emulators'; // doit être chargé avant toute requête Firebase
 import { currentUser } from '@/data/currentUser';
 import * as authService from '@/services/authService';
 import { auth } from '@/services/firebase';
