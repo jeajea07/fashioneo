@@ -1,3 +1,6 @@
 // src/data/currentUser.ts
-// Utilisateur provisoire : l'autre personne fera le vrai login
-export const currentUser = { id: '1', firstName: 'Jeannie', imageUrl: '' };
+// Utilisateur connecté, rempli automatiquement par src/composables/useAuth.ts
+// (même forme qu'avant : id = uid Firebase, prénom et photo)
+import { reactive } from 'vue';
+
+export const currentUser = reactive({ id: '', firstName: '', imageUrl: '' });

@@ -1,6 +1,6 @@
 // src/services/firebase.ts
 import { initializeApp } from 'firebase/app';
-import { getAuth } from 'firebase/auth';
+import { initializeAuth, indexedDBLocalPersistence } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 import { getStorage } from 'firebase/storage';
 
@@ -17,7 +17,9 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 
 // Services utilisés dans Fashioneo
-export const auth = getAuth(app);       // connexion / inscription
+// initializeAuth (au lieu de getAuth) : getAuth peut bloquer dans la WebView Android.
+// indexedDB garde la session : l'utilisateur reste connecté après fermeture de l'app.
+export const auth = initializeAuth(app, { persistence: indexedDBLocalPersistence });
 export const db = getFirestore(app);    // base de données (annonces, users, favoris...)
 export const storage = getStorage(app); // photos des vêtements (voir la remarque sur le plan Blaze)
 
