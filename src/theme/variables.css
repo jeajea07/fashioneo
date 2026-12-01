@@ -2,6 +2,9 @@
    Remplace le contenu du fichier généré par Ionic. */
 
 :root {
+  /* Toujours en clair, même si le téléphone est en mode sombre */
+  color-scheme: light;
+
   /* ---------- Palette Fashioneo ---------- */
   --soft-apricot: #f9dbbd;      /* fond principal, cartes claires */
   --cotton-candy: #ffa5ab;      /* accents doux, badges, tags, hover */

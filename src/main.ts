@@ -34,7 +34,9 @@ import '@fontsource/poppins/800.css';
 
 /* @import '@ionic/vue/css/palettes/dark.always.css'; */
 /* @import '@ionic/vue/css/palettes/dark.class.css'; */
-import '@ionic/vue/css/palettes/dark.system.css';
+// Mode sombre désactivé : les couleurs de Fashioneo sont prévues pour un fond clair.
+// (avec dark.system.css, un téléphone en mode sombre affichait les champs en blanc)
+// import '@ionic/vue/css/palettes/dark.system.css';
 
 /* Theme variables */
 import './theme/variables.css';
