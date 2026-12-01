@@ -8,22 +8,22 @@
       <img :src="logoSrc" alt="fashioneo" class="home-logo" />
     </div>
 
-    <button class="bell" aria-label="Notifications" @click="emit('notifications')">
-      <ion-icon :icon="notificationsOutline" />
-    </button>
+    <!-- La cloche ouvre la page Notifications et affiche le nombre de non lues -->
+    <NotificationBell />
   </header>
 </template>
 
 <script setup lang="ts">
 import { IonIcon } from '@ionic/vue';
-import { notificationsOutline, arrowBackOutline } from 'ionicons/icons';
+import { arrowBackOutline } from 'ionicons/icons';
+import NotificationBell from '@/components/NotificationBell.vue';
 
 // Le chemin du logo est donné par la page qui utilise ce composant
 // showBack = affiche la flèche retour (pages détail, chat...)
 defineProps<{ logoSrc: string; showBack?: boolean }>();
 
-// Quand on clique sur la cloche ou la flèche, on prévient la page
-const emit = defineEmits(['notifications', 'back']);
+// Quand on clique sur la flèche, on prévient la page
+const emit = defineEmits(['back']);
 </script>
 
 <style scoped>

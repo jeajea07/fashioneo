@@ -19,9 +19,12 @@
         <template v-else>
           <ProfileHeader :user="profile">
             <template #actions>
-              <button class="settings-btn" aria-label="Paramètres" @click="router.push('/settings')">
-                <ion-icon :icon="settingsOutline" />
-              </button>
+              <div class="cover-actions">
+                <NotificationBell />
+                <button class="settings-btn" aria-label="Paramètres" @click="router.push('/settings')">
+                  <ion-icon :icon="settingsOutline" />
+                </button>
+              </div>
             </template>
             <div class="head-actions">
               <button class="fo-btn" @click="router.push('/profile/edit')">Modifier le profil</button>
@@ -130,6 +133,7 @@ import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import ClothesCard from '@/components/ClothesCard.vue';
+import NotificationBell from '@/components/NotificationBell.vue';
 import ProfileHeader from '@/components/ProfileHeader.vue';
 import { useAuth } from '@/composables/useAuth';
 import { useCatalog } from '@/composables/useCatalog';
@@ -255,6 +259,11 @@ function goSell() {
   place-items: center;
   padding: 120px 24px;
   text-align: center;
+}
+
+.cover-actions {
+  display: flex;
+  gap: 10px;
 }
 
 .settings-btn {

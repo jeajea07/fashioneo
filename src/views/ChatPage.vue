@@ -7,7 +7,6 @@
           logo-src="/logo.png"
           show-back
           @back="router.back()"
-          @notifications="showToast('Les notifications arrivent bientôt.')"
         />
 
         <p v-if="!clothes" class="empty">Cette annonce n'existe plus.</p>
@@ -133,7 +132,10 @@ async function start() {
     const offer = route.query.offer;
     if (offer) {
       const price = Number(offer).toLocaleString('fr-FR');
-      await sendText(`Bonjour, je te propose ${price} Ar pour « ${clothes.value.title} ». Est-ce possible ?`);
+      await sendText(
+        `Bonjour, je te propose ${price} Ar pour « ${clothes.value.title} ». Est-ce possible ?`,
+        false // la notification « offre » est déjà partie depuis la fiche
+      );
       // On efface l'offre de l'adresse pour ne pas renvoyer le message en revenant sur la page
       router.replace({ path: route.path });
     }
@@ -151,7 +153,7 @@ onMounted(() => {
 });
 onUnmounted(() => unsubscribe?.());
 
-async function sendText(text: string) {
+async function sendText(text: string, notify = true) {
   const isFirstMessage = messages.value.length === 0;
   await sendChatMessage({
     clothingId,
@@ -164,7 +166,9 @@ async function sendText(text: string) {
   // Nouvelle conversation : compteur "messages" de l'annonce
   if (isFirstMessage && !isSeller.value) bumpCounter(clothingId, 'messagesCount', 1).catch(() => {});
 
-  // Push à l'autre personne (sans "await" : envoyé dès que le téléphone a du réseau)
+  if (!notify) return;
+
+  // Notification à l'autre personne (sans "await" : envoyée dès que le téléphone a du réseau)
   sendNotification({
     userId: otherId.value,
     type: 'message',

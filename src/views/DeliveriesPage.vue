@@ -7,7 +7,6 @@
           logo-src="/logo.png"
           show-back
           @back="router.back()"
-          @notifications="showToast('Les notifications arrivent bientôt.')"
         />
 
         <div class="content">
@@ -232,8 +231,31 @@ async function save(sendTotal: boolean) {
     deliveryStatus: (form.status === 'Terminé' ? 'termine' : 'en_cours') as Delivery['deliveryStatus'],
   };
 
+  const becamePaid = !delivery.paymentReference.trim() && changes.paymentReference !== '';
+  const becameDelivered = delivery.deliveryStatus !== 'termine' && changes.deliveryStatus === 'termine';
+
   try {
     await updateDelivery(delivery.id, changes);
+
+    // Prévenir l'acheteur des changements importants
+    if (becamePaid) {
+      sendNotification({
+        userId: delivery.buyerId,
+        type: 'payment',
+        message: `Paiement reçu pour « ${delivery.productTitle} ». Merci !`,
+        clothingId: delivery.clothingId,
+        buyerId: delivery.buyerId,
+      }).catch(() => {});
+    }
+    if (becameDelivered) {
+      sendNotification({
+        userId: delivery.buyerId,
+        type: 'delivery',
+        message: `Ta commande « ${delivery.productTitle} » a été livrée.`,
+        clothingId: delivery.clothingId,
+        buyerId: delivery.buyerId,
+      }).catch(() => {});
+    }
     if (sendTotal) {
       await sendTotalToBuyer({ ...delivery, ...changes });
       showToast('Total envoyé au client.');

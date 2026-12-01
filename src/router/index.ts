@@ -9,6 +9,7 @@ import DeliveriesPage from '../views/DeliveriesPage.vue';
 import AuthPage from '../views/AuthPage.vue';
 import EditProfilePage from '../views/EditProfilePage.vue';
 import MyListingPage from '../views/MyListingPage.vue';
+import NotificationsPage from '../views/NotificationsPage.vue';
 import ProfilePage from '../views/ProfilePage.vue';
 import PublicProfilePage from '../views/PublicProfilePage.vue';
 import SellPage from '../views/SellPage.vue';
@@ -33,6 +34,9 @@ const routes: RouteRecordRaw[] = [
   // Vente
   { path: '/sell', name: 'Sell', component: SellPage },
   { path: '/my-clothes/:id', name: 'MyListing', component: MyListingPage },
+
+  // Notifications
+  { path: '/notifications', name: 'Notifications', component: NotificationsPage },
 ];
 
 const router = createRouter({

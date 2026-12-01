@@ -2,10 +2,12 @@
 // Favoris de l'utilisateur connecté, enregistrés dans Firestore (collection "favorites")
 import { ref, watch } from 'vue';
 
+import { useCatalog } from '@/composables/useCatalog';
 import { useToast } from '@/composables/useToast';
 import { currentUser } from '@/data/currentUser';
 import { bumpCounter } from '@/services/clothingService';
 import { addFavorite, getFavoriteIds, removeFavorite } from '@/services/favoriteService';
+import { sendNotification } from '@/services/notificationService';
 
 // En dehors de la fonction : la même liste pour toutes les pages
 const favorites = ref<string[]>([]);
@@ -43,6 +45,17 @@ export function useFavorites() {
       if (wasFavorite) await removeFavorite(userId, id);
       else await addFavorite(userId, id);
       bumpCounter(id, 'favoritesCount', wasFavorite ? -1 : 1).catch(() => {});
+
+      // Nouveau favori : on prévient le vendeur
+      const item = useCatalog().findById(id);
+      if (!wasFavorite && item) {
+        sendNotification({
+          userId: item.sellerId,
+          type: 'favorite',
+          message: `${currentUser.firstName || 'Quelqu\'un'} a ajouté « ${item.title} » à ses favoris`,
+          clothingId: id,
+        }).catch(() => {});
+      }
     } catch (error) {
       console.error(error);
       // Échec : on remet comme avant

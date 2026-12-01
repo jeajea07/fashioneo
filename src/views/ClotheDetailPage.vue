@@ -7,7 +7,6 @@
           logo-src="/logo.png"
           show-back
           @back="goBack"
-          @notifications="showToast('Les notifications arrivent bientôt.')"
         />
 
         <p v-if="!clothes && loading" class="empty">Chargement…</p>

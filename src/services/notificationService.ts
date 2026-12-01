@@ -1,20 +1,30 @@
 // src/services/notificationService.ts
-import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
-import { db } from './firebase';
-import { AppNotification } from '@/types/notification';
+// Crée les notifications dans Firestore (collection "notifications").
+// - L'app les affiche en temps réel (cloche + page Notifications)
+// - La Cloud Function (functions/index.js) envoie le push au téléphone du destinataire
+import {
+  addDoc, collection, doc, getDocs, query, serverTimestamp, updateDoc, where, writeBatch,
+} from 'firebase/firestore';
 
-// Crée une notification dans Firestore
-// (la Cloud Function envoie ensuite le push au téléphone du destinataire)
+import { db } from './firebase';
+
+import { currentUser } from '@/data/currentUser';
+import type { NotificationType } from '@/types/notification';
+
 export async function sendNotification(params: {
   userId: string;
-  type: AppNotification['type'];
+  type: NotificationType;
   message: string;
   clothingId?: string;
   buyerId?: string;
   amount?: number;
-}) {
+}): Promise<void> {
+  // Pas de notification à soi-même
+  if (!params.userId || params.userId === currentUser.id) return;
+
   await addDoc(collection(db, 'notifications'), {
     userId: params.userId,
+    senderId: currentUser.id,
     type: params.type,
     message: params.message,
     clothingId: params.clothingId ?? '',   // Firestore refuse les valeurs "undefined"
@@ -33,7 +43,7 @@ export async function sendOfferNotification(params: {
   clothingId: string;
   clothingTitle: string;
   amount: number;
-}) {
+}): Promise<void> {
   await sendNotification({
     userId: params.sellerId,
     type: 'offer',
@@ -42,4 +52,22 @@ export async function sendOfferNotification(params: {
     buyerId: params.buyerId,
     amount: params.amount,
   });
+}
+
+export async function markNotificationRead(id: string): Promise<void> {
+  await updateDoc(doc(db, 'notifications', id), { read: true });
+}
+
+// Marque toutes mes notifications non lues comme lues
+export async function markAllNotificationsRead(userId: string): Promise<void> {
+  const q = query(
+    collection(db, 'notifications'),
+    where('userId', '==', userId),
+    where('read', '==', false)
+  );
+  const snapshot = await getDocs(q);
+  if (snapshot.empty) return;
+  const batch = writeBatch(db);
+  snapshot.docs.forEach((d) => batch.update(d.ref, { read: true }));
+  await batch.commit();
 }

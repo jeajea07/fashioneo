@@ -8,7 +8,7 @@
       </ion-refresher>
 
       <div class="home">
-        <HomeHeader logo-src="/logo.png" @notifications="onNotifications" />
+        <HomeHeader logo-src="/logo.png" />
 
         <HomeWelcome
           :first-name="user.firstName"
@@ -88,7 +88,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import {
   IonPage,
@@ -111,7 +111,6 @@ import { currentUser } from '@/data/currentUser';
 import { categories } from '@/data/categories';
 import { useToast } from '@/composables/useToast';
 import { useFavorites } from '@/composables/useFavorites';
-import { registerPush } from '@/services/pushService';
 
 const router = useRouter();
 const { showToast } = useToast();
@@ -143,17 +142,6 @@ const allClothes = computed(() =>
 const pageSize = 4;
 const visibleCount = ref(pageSize);
 
-onMounted(() => {
-  // Enregistre ce téléphone pour recevoir les push (l'utilisateur est connecté ici)
-  registerPush(user.id, {
-    onReceive: (message) => showToast(message),
-    onOpen: (data) => {
-      if (data.clothingId && data.buyerId) {
-        router.push('/chat/' + data.clothingId + '/' + data.buyerId);
-      }
-    },
-  }).catch(() => {});
-});
 
 // Les vêtements qui correspondent à la recherche et aux filtres
 const filteredClothes = computed(() => {
@@ -178,9 +166,6 @@ const filteredClothes = computed(() => {
 // Seulement les premières pièces (pour la pagination)
 const displayedClothes = computed(() => filteredClothes.value.slice(0, visibleCount.value));
 
-function onNotifications() {
-  showToast('Les notifications arrivent bientôt.');
-}
 
 // L'avatar ouvre le profil (les livraisons sont accessibles depuis le profil)
 function onAvatar() {

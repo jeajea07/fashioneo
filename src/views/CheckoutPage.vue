@@ -7,7 +7,6 @@
           logo-src="/logo.png"
           show-back
           @back="router.back()"
-          @notifications="showToast('Les notifications arrivent bientôt.')"
         />
 
         <p v-if="!clothes" class="empty">Cette annonce n'existe plus.</p>
