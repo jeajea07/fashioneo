@@ -48,3 +48,6 @@ todo.txt
 *.keystore
 android/app/release/
 android/app/google-services.json
+
+# Clés Firebase locales (chacun garde son .env, modèle : .env.example)
+.env
