@@ -25,14 +25,14 @@
               class="thumb-btn star"
               aria-label="Choisir comme photo principale"
               @click="makeMain(index)"
-            >★</button>
+            ><ion-icon :icon="star" /></button>
             <button type="button" class="thumb-btn remove" aria-label="Retirer la photo" @click="removePhoto(index)">×</button>
           </div>
           <button v-if="photos.length < MAX_PHOTOS" type="button" class="thumb add-thumb" aria-label="Ajouter une photo" @click="onAddPhotos">
             <ion-icon :icon="add" />
           </button>
         </div>
-        <p class="pf-hint">{{ photos.length }}/{{ MAX_PHOTOS }} photos · touche ★ pour choisir la photo principale.</p>
+        <p class="pf-hint">{{ photos.length }}/{{ MAX_PHOTOS }} photos · touche l'étoile pour choisir la photo principale.</p>
       </template>
     </div>
 
@@ -119,7 +119,7 @@
 
 <script setup lang="ts">
 import { IonIcon, IonSpinner, actionSheetController } from '@ionic/vue';
-import { add } from 'ionicons/icons';
+import { add, star } from 'ionicons/icons';
 import { reactive, ref } from 'vue';
 
 import { usePhotoPicker } from '@/composables/usePhotoPicker';

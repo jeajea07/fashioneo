@@ -112,7 +112,7 @@ async function onChangePassword() {
             return false;
           }
           changePassword(data.old, data.new)
-            .then(() => showToast('Mot de passe modifié ✓'))
+            .then(() => showToast('Mot de passe modifié.'))
             .catch((e) => showToast(translateAuthError(e)));
         },
       },

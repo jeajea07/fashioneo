@@ -17,11 +17,12 @@
         </div>
 
         <template v-else>
-          <button class="settings-btn" aria-label="Paramètres" @click="router.push('/settings')">
-            <ion-icon :icon="settingsOutline" />
-          </button>
-
           <ProfileHeader :user="profile">
+            <template #actions>
+              <button class="settings-btn" aria-label="Paramètres" @click="router.push('/settings')">
+                <ion-icon :icon="settingsOutline" />
+              </button>
+            </template>
             <div class="head-actions">
               <button class="fo-btn" @click="router.push('/profile/edit')">Modifier le profil</button>
               <button class="fo-btn ghost" @click="router.push('/deliveries')">
@@ -76,7 +77,7 @@
           <!-- Favoris -->
           <section v-else-if="tab === 'favorites'">
             <p v-if="favoriteClothes.length === 0" class="empty">
-              Touche le ♡ d'une pièce pour la retrouver ici.
+              Touche le cœur d'une pièce pour la retrouver ici.
             </p>
             <div v-else class="grid">
               <ClothesCard
@@ -109,7 +110,7 @@
             </div>
             <p v-else class="muted">Aucune préférence pour l'instant.</p>
             <button class="text-link" @click="router.push('/profile/edit#preferences')">
-              Modifier mes préférences →
+              Modifier mes préférences
             </button>
           </section>
         </template>
@@ -257,10 +258,6 @@ function goSell() {
 }
 
 .settings-btn {
-  position: absolute;
-  z-index: 2;
-  top: calc(14px + env(safe-area-inset-top, 0px));
-  right: 16px;
   display: grid;
   place-items: center;
   width: 40px;

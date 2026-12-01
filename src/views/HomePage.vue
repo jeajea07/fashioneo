@@ -18,13 +18,6 @@
 
         <HomeSearch @search="onSearch" @camera="onCamera" />
 
-        <!-- Aperçu de la photo choisie pour la recherche -->
-        <div v-if="searchImage" class="photo-preview">
-          <img :src="searchImage" alt="Photo de recherche" />
-          <span>Recherche par photo</span>
-          <button class="photo-remove" @click="searchImage = ''">✕</button>
-        </div>
-
         <!-- Filtres par catégorie -->
         <div class="filters">
           <FilterChips
@@ -117,21 +110,18 @@ import { useCatalog } from '@/composables/useCatalog';
 import { currentUser } from '@/data/currentUser';
 import { categories } from '@/data/categories';
 import { useToast } from '@/composables/useToast';
-import { useCamera } from '@/composables/useCamera';
 import { useFavorites } from '@/composables/useFavorites';
 import { registerPush } from '@/services/pushService';
 
 const router = useRouter();
 const { showToast } = useToast();
-const { takePhoto } = useCamera();
 const { favorites, toggleFavorite } = useFavorites();
 
 // Utilisateur provisoire (défini dans src/data/currentUser.ts)
 const user = currentUser;
 
-// Recherche : mot-clé tapé et photo choisie
+// Recherche : mot-clé tapé
 const searchKeyword = ref('');
-const searchImage = ref('');
 
 // Filtres : l'ordre de "categories" correspond au categoryId
 // (0 = Tous, 1 = Robes, 2 = Hauts, ...)
@@ -202,13 +192,9 @@ function onSearch(keyword: string) {
   visibleCount.value = pageSize;
 }
 
-async function onCamera() {
-  const photo = await takePhoto();
-
-  if (photo) {
-    searchImage.value = photo;
-    showToast('Photo ajoutée.');
-  }
+// Recherche par image : pas encore disponible
+function onCamera() {
+  showToast('Fonctionnalités à venir');
 }
 
 function onCategory(category: string) {
@@ -286,38 +272,5 @@ function onRefresh(event: RefresherCustomEvent) {
   padding: 40px 18px;
   color: var(--night-bordeaux);
   text-align: center;
-}
-
-.photo-preview {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 12px 18px 0;
-  padding: 8px;
-  border-radius: 14px;
-  background: var(--soft-apricot);
-  color: var(--night-bordeaux);
-  font-size: 0.85rem;
-  font-weight: 600;
-}
-
-.photo-preview img {
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
-  object-fit: cover;
-}
-
-.photo-preview span {
-  flex: 1;
-}
-
-.photo-remove {
-  width: 32px;
-  height: 32px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--surface);
-  color: var(--berry-crush);
 }
 </style>

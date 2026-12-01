@@ -99,7 +99,7 @@
               color="primary"
               @click="showToast('L\'essayage virtuel arrive bientôt.')"
             >
-              ✦ Essayer virtuellement
+              Essayer virtuellement
             </ion-button>
 
             <button class="report" @click="showToast('Annonce signalée. Merci !')">

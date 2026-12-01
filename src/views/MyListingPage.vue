@@ -33,7 +33,7 @@
         <!-- Mode lecture -->
         <template v-else>
           <div class="owner-banner">
-            ✦ Votre annonce
+            Votre annonce
             <span class="fo-badge" :class="'status-' + status">{{ statusLabels[status] }}</span>
           </div>
 
@@ -190,7 +190,7 @@ async function onSave(fields: ListingFields, photos: string[]) {
   try {
     listing.value = await updateListing(listing.value, fields, photos);
     editing.value = false;
-    showToast('Annonce mise à jour ✓');
+    showToast('Annonce mise à jour.');
   } catch (error) {
     console.error(error);
     form.value?.setError(sellErrorMessage(error));

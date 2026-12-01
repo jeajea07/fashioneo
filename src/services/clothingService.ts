@@ -46,7 +46,7 @@ export async function deleteClothing(id: string) {
 }
 
 // Envoie une photo dans Storage et renvoie son adresse (URL)
-// photoPath = le webPath renvoyé par useCamera
+// photoPath = le webPath d'une photo (Capacitor Camera)
 export async function uploadPhoto(userId: string, photoPath: string): Promise<string> {
   const response = await fetch(photoPath);
   const blob = await response.blob();

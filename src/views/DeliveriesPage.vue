@@ -254,9 +254,9 @@ async function sendTotalToBuyer(delivery: Delivery) {
 
   const text =
     `Bonjour ${delivery.buyerName}, voici le détail de ta commande « ${delivery.productTitle} » :\n` +
-    `• Article : ${format(delivery.productPrice)} Ar\n` +
-    `• Livraison : ${format(fee)} Ar\n` +
-    `• Total à payer : ${format(totalAmount)} Ar\n` +
+    `- Article : ${format(delivery.productPrice)} Ar\n` +
+    `- Livraison : ${format(fee)} Ar\n` +
+    `- Total à payer : ${format(totalAmount)} Ar\n` +
     `Comment préfères-tu payer : Mvola, Orange Money ou à la livraison ?`;
 
   await sendChatMessage({

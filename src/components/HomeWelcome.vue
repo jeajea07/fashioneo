@@ -2,7 +2,7 @@
 <template>
   <section class="welcome">
     <div>
-      <p class="welcome-hello">Bonjour {{ firstName }} 👋</p>
+      <p class="welcome-hello">Bonjour {{ firstName }}</p>
       <h1 class="welcome-title">
         Une trouvaille<br />
         <span class="welcome-accent">t'attend.</span>

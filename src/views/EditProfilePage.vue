@@ -219,7 +219,7 @@ async function onSave() {
       preferredCategories: categoryIds.value,
     });
 
-    showToast('Profil mis à jour ✓');
+    showToast('Profil mis à jour.');
     ionRouter.navigate('/profile', 'back', 'replace');
   } catch (e) {
     console.error(e);

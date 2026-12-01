@@ -13,7 +13,7 @@
         <ListingForm
           :key="formKey"
           ref="form"
-          submit-label="Publier mon annonce ↗"
+          submit-label="Publier mon annonce"
           :saving="saving"
           @submit="onPublish"
         />
@@ -50,7 +50,7 @@ async function onPublish(fields: ListingFields, photos: string[]) {
   try {
     const id = await createListing(uid, fields, photos);
     formKey.value++;
-    showToast('Annonce publiée avec succès ✨');
+    showToast('Annonce publiée avec succès.');
     ionRouter.navigate('/my-clothes/' + id, 'forward', 'push');
   } catch (error) {
     console.error(error);

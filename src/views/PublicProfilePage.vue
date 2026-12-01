@@ -11,10 +11,7 @@
         </div>
 
         <template v-else>
-          <button class="back" aria-label="Retour" @click="goBack">
-            <ion-icon :icon="arrowBackOutline" />
-          </button>
-          <ProfileHeader :user="seller" />
+          <ProfileHeader :user="seller" show-back @back="goBack" />
 
           <div class="section-heading">
             <h2 class="fo-title">En vente</h2>
@@ -40,8 +37,7 @@
 </template>
 
 <script setup lang="ts">
-import { IonPage, IonContent, IonIcon, IonSpinner, onIonViewWillEnter, useIonRouter } from '@ionic/vue';
-import { arrowBackOutline } from 'ionicons/icons';
+import { IonPage, IonContent, IonSpinner, onIonViewWillEnter, useIonRouter } from '@ionic/vue';
 import { ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
@@ -93,22 +89,6 @@ function goBack() {
   place-items: center;
   padding: 120px 24px;
   text-align: center;
-}
-
-.back {
-  position: absolute;
-  z-index: 2;
-  top: calc(14px + env(safe-area-inset-top, 0px));
-  left: 16px;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border: 0;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.22);
-  color: white;
-  font-size: 1.3rem;
 }
 
 .pf-page {

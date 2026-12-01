@@ -1,12 +1,10 @@
 <!-- src/components/PageHeader.vue — en-tête des sous-pages : retour + titre -->
 <template>
   <header class="page-header fo-header-gradient">
-    <span v-if="noBack" class="spacer" />
-    <button v-else class="round" aria-label="Retour" @click="goBack">
+    <button v-if="!noBack" class="round" aria-label="Retour" @click="goBack">
       <ion-icon :icon="arrowBackOutline" />
     </button>
     <img src="/logo.png" alt="fashioneo" class="logo" />
-    <span class="spacer" />
   </header>
 
   <div class="page-heading">
@@ -41,7 +39,7 @@ function goBack() {
 .page-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 10px;
   padding: 16px 18px;
 }
 
@@ -59,10 +57,6 @@ function goBack() {
 
 .logo {
   height: 34px;
-}
-
-.spacer {
-  width: 40px;
 }
 
 .page-heading {

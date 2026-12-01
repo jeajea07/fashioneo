@@ -1,6 +1,6 @@
 <!-- src/components/BottomNav.vue — barre de navigation du bas (comme le template) -->
 <template>
-  <nav v-if="visible" class="bottom-nav" aria-label="Navigation principale">
+  <nav v-if="visible" id="bottom-nav" class="bottom-nav" aria-label="Navigation principale">
     <button class="nav-item" :class="{ active: route.path === '/home' }" @click="go('/home')">
       <ion-icon :icon="route.path === '/home' ? home : homeOutline" />
       <small>Accueil</small>
