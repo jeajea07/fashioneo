@@ -14,6 +14,7 @@ import BottomNav from '@/components/BottomNav.vue';
 import { notificationRoute, useNotifications } from '@/composables/useNotifications';
 import { currentUser } from '@/data/currentUser';
 import { registerPush, unregisterPush } from '@/services/pushService';
+import { initSystemNotifications } from '@/services/systemNotifier';
 
 const router = useRouter();
 
@@ -25,6 +26,11 @@ watch(
   () => currentUser.id,
   (userId, previousId) => {
     if (userId) {
+      // Notifications dans la barre du téléphone quand l'app est en arrière-plan
+      initSystemNotifications(openFromSystem).catch((error) =>
+        console.error('Notifications système non activées :', error)
+      );
+
       registerPush(userId, {
         // L'utilisateur touche une notification du téléphone : on ouvre la bonne page
         onOpen: (data) => router.push(notificationRoute({
@@ -39,6 +45,11 @@ watch(
   },
   { immediate: true }
 );
+
+// Toucher une notification de la barre du téléphone ouvre la bonne page
+function openFromSystem(data: Record<string, string>) {
+  router.push(notificationRoute({ type: data.type ?? '', clothingId: data.clothingId, buyerId: data.buyerId }));
+}
 
 // Bouton « Voir » d'une notification affichée dans l'app
 function onNavigate(event: Event) {

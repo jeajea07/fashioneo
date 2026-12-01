@@ -50,6 +50,7 @@ import { useRouter } from 'vue-router';
 
 import PageHeader from '@/components/PageHeader.vue';
 import { notificationRoute, useNotifications } from '@/composables/useNotifications';
+import { notificationTitles } from '@/data/notificationTitles';
 import type { AppNotification, NotificationType } from '@/types/notification';
 import '@/theme/forms.css';
 
@@ -69,21 +70,9 @@ const icons: Record<NotificationType, string> = {
   info: notificationsOutline,
 };
 
-const titles: Record<NotificationType, string> = {
-  offer: 'Nouvelle offre',
-  message: 'Nouveau message',
-  order: 'Nouvelle commande',
-  payment: 'Paiement',
-  delivery: 'Livraison',
-  favorite: 'Nouveau favori',
-  price_drop: 'Baisse de prix',
-  sold: 'Pièce vendue',
-  color_match: 'Dans tes couleurs',
-  info: 'Fashioneo',
-};
 
 const iconFor = (type: NotificationType) => icons[type] ?? notificationsOutline;
-const titleFor = (type: NotificationType) => titles[type] ?? 'Fashioneo';
+const titleFor = (type: NotificationType) => notificationTitles[type] ?? 'Fashioneo';
 
 // "à l'instant", "il y a 5 min", "il y a 2 h", "hier", "12 nov."
 function timeAgo(n: AppNotification): string {

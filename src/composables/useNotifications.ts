@@ -8,8 +8,10 @@ import type { ComputedRef } from 'vue';
 
 import { useAuth } from '@/composables/useAuth';
 import { currentUser } from '@/data/currentUser';
+import { notificationTitles } from '@/data/notificationTitles';
 import { db } from '@/services/firebase';
 import { markAllNotificationsRead, markNotificationRead } from '@/services/notificationService';
+import { showSystemNotification } from '@/services/systemNotifier';
 import type { AppNotification, NotificationType } from '@/types/notification';
 
 // En dehors de la fonction : le même état pour toute l'application
@@ -34,14 +36,36 @@ export function notificationRoute(n: {
   return '/notifications';
 }
 
-// Message court affiché dans l'app (si les réglages de l'utilisateur l'autorisent)
-async function showInApp(n: AppNotification) {
+// Les réglages de l'utilisateur (écran Paramètres) autorisent-ils ce type ?
+function allowedBySettings(n: AppNotification): boolean {
   const { profile } = useAuth();
   const settings = profile.value?.notificationSettings;
-  if (n.type === 'message' && settings && !settings.messages) return;
-  if (n.type === 'color_match' && settings && !settings.colorMatches) return;
-  if (n.type === 'price_drop' && settings && !settings.priceDrops) return;
+  if (!settings) return true;
+  if (n.type === 'message') return settings.messages;
+  if (n.type === 'color_match') return settings.colorMatches;
+  if (n.type === 'price_drop') return settings.priceDrops;
+  return true;
+}
 
+// Nouvelle notification reçue :
+// - app à l'écran       -> bannière dans l'app
+// - app en arrière-plan -> notification dans la barre du téléphone
+function announce(n: AppNotification) {
+  if (!allowedBySettings(n)) return;
+  if (document.visibilityState === 'hidden') {
+    showSystemNotification({
+      id: n.id,
+      title: notificationTitles[n.type] ?? 'Fashioneo',
+      body: n.message,
+      data: { type: n.type, clothingId: n.clothingId ?? '', buyerId: n.buyerId ?? '' },
+    }).catch((error) => console.error('Notification système impossible :', error));
+  } else {
+    showInApp(n);
+  }
+}
+
+// Bannière affichée dans l'app
+async function showInApp(n: AppNotification) {
   // Inutile d'annoncer un message si la conversation est déjà ouverte à l'écran
   if (n.type === 'message' && n.clothingId && location.pathname === `/chat/${n.clothingId}/${n.buyerId}`) {
     return;
@@ -49,7 +73,7 @@ async function showInApp(n: AppNotification) {
 
   // En haut de l'écran, comme une notification du téléphone
   const toast = await toastController.create({
-    header: 'Fashioneo',
+    header: notificationTitles[n.type] ?? 'Fashioneo',
     message: n.message,
     duration: 4000,
     position: 'top',
@@ -84,7 +108,7 @@ function start(userId: string) {
           .filter((c) => c.type === 'added' && !c.doc.metadata.hasPendingWrites)
           .forEach((c) => {
             const n = list.find((x) => x.id === c.doc.id);
-            if (n && !n.read) showInApp(n);
+            if (n && !n.read) announce(n);
           });
       }
       firstSnapshot = false;
