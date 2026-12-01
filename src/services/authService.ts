@@ -102,7 +102,19 @@ export function translateAuthError(error: unknown): string {
     'auth/popup-closed-by-user': 'Connexion Google annulée.',
     'auth/operation-not-allowed': 'Cette méthode de connexion n\'est pas activée.',
     'auth/requires-recent-login': 'Reconnecte-toi puis réessaie.',
-    'permission-denied': 'Accès refusé par la base de données.',
+    // Problèmes de configuration du projet Firebase (pas de l'utilisateur)
+    'auth/configuration-not-found':
+      'Connexion indisponible : Authentication n\'est pas activé dans Firebase (Email/Mot de passe).',
+    'auth/api-key-not-valid.-please-pass-a-valid-api-key.':
+      'Clé Firebase invalide : vérifie le fichier .env puis recompile l\'app.',
+    'auth/invalid-api-key': 'Clé Firebase invalide : vérifie le fichier .env puis recompile l\'app.',
+    'permission-denied': 'Accès refusé par la base de données (règles Firestore non publiées ?).',
+    unavailable: 'Base de données injoignable. Vérifie ta connexion.',
   };
-  return messages[code] ?? 'Une erreur est survenue. Réessaie.';
+
+  // Toujours visible dans la console (chrome://inspect sur téléphone) pour le diagnostic
+  console.error('Erreur Firebase :', code || error);
+
+  // Code inconnu : on l'affiche pour pouvoir le chercher
+  return messages[code] ?? `Une erreur est survenue${code ? ` (${code})` : ''}. Réessaie.`;
 }
