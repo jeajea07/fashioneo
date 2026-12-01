@@ -43,3 +43,8 @@ npm-debug.log*
 *-debug.log
 .firebase/
 todo.txt
+# Android : clés de signature et APK générés
+*.jks
+*.keystore
+android/app/release/
+android/app/google-services.json

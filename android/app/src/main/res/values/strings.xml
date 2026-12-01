@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Fashioneo</string>
+    <string name="title_activity_main">Fashioneo</string>
+    <string name="package_name">com.fashioneo.app</string>
+    <string name="custom_url_scheme">com.fashioneo.app</string>
+</resources>
