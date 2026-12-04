@@ -1,72 +1,60 @@
-// src/composables/useAuth.ts
-// État de connexion partagé par toute l'application
-import type { User as FirebaseUser } from 'firebase/auth';
 import { onAuthStateChanged } from 'firebase/auth';
+import type { User as FirebaseUser } from 'firebase/auth';
 import { computed, ref } from 'vue';
 
-import '@/services/emulators'; // doit être chargé avant toute requête Firebase
 import { currentUser } from '@/data/currentUser';
 import * as authService from '@/services/authService';
 import { auth } from '@/services/firebase';
 import { updateUserProfile } from '@/services/userService';
 import type { User, UserChanges } from '@/types/user';
 
-// En dehors de la fonction : le même état pour toutes les pages
 const firebaseUser = ref<FirebaseUser | null>(null);
 const profile = ref<User | null>(null);
-const authReady = ref(false);
 
-// Pendant l'inscription, c'est register() qui crée le profil (évite un doublon)
+// Pendant l'inscription, c'est register() qui crée le profil
 let registering = false;
 
-let markReady: () => void;
-const readyPromise = new Promise<void>((resolve) => (markReady = resolve));
-
-// Recopie les infos utiles dans currentUser (utilisé par les autres pages)
-function syncCurrentUser() {
-  const user = firebaseUser.value;
-  currentUser.id = user?.uid ?? '';
-  currentUser.firstName =
-    profile.value?.firstName || user?.displayName?.split(' ')[0] || '';
-  currentUser.imageUrl = profile.value?.imageUrl || '';
+function updateCurrentUser() {
+  currentUser.id = firebaseUser.value?.uid ?? '';
+  currentUser.firstName = profile.value?.firstName ?? '';
+  currentUser.imageUrl = profile.value?.imageUrl ?? '';
 }
 
-// Charge (ou crée s'il manque) le profil Firestore de l'utilisateur connecté
 async function loadProfile() {
   const user = auth.currentUser;
   if (!user) return;
   try {
-    profile.value = await authService.ensureUserProfile(
-      user.uid,
-      user.email ?? '',
-      user.displayName ?? ''
-    );
+    profile.value = await authService.ensureUserProfile(user.uid, user.email ?? '', user.displayName ?? '');
   } catch (error) {
     console.error('Impossible de charger le profil :', error);
   }
-  syncCurrentUser();
+  updateCurrentUser();
 }
 
-// Firebase appelle cette fonction au démarrage, à la connexion et à la déconnexion
-onAuthStateChanged(auth, async (user) => {
+let profileLoading = Promise.resolve();
+
+onAuthStateChanged(auth, (user) => {
   firebaseUser.value = user;
-  if (!user) profile.value = null;
-  else if (!registering) await loadProfile();
-  syncCurrentUser();
-  authReady.value = true;
-  markReady();
+  updateCurrentUser();
+  if (!user) {
+    profile.value = null;
+  } else if (!registering) {
+    profileLoading = loadProfile();
+  }
 });
 
-// Attendre que Firebase sache si quelqu'un est connecté (utilisé par le router)
-export function waitForAuth(): Promise<void> {
-  return readyPromise;
+// Utilisé par le routeur : attend de savoir qui est connecté et que son profil soit chargé
+export function waitForAuth() {
+  return new Promise<void>((resolve) => {
+    const stop = onAuthStateChanged(auth, async () => {
+      stop();
+      await profileLoading;
+      resolve();
+    });
+  });
 }
 
-export function useAuth(): ReturnType<typeof createAuthApi> {
-  return createAuthApi();
-}
-
-function createAuthApi() {
+export function useAuth() {
   const isLoggedIn = computed(() => firebaseUser.value !== null);
 
   async function signUp(fullName: string, email: string, password: string) {
@@ -92,21 +80,19 @@ function createAuthApi() {
   async function signOut() {
     await authService.logout();
     profile.value = null;
-    syncCurrentUser();
+    updateCurrentUser();
   }
 
-  // Enregistre les modifications dans Firestore puis met à jour l'écran
   async function saveProfile(changes: UserChanges) {
     if (!profile.value) throw new Error('Profil non chargé');
     await updateUserProfile(profile.value.id, changes);
     profile.value = { ...profile.value, ...changes };
-    syncCurrentUser();
+    updateCurrentUser();
   }
 
   return {
     firebaseUser,
     profile,
-    authReady,
     isLoggedIn,
     signUp,
     signIn,

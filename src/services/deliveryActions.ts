@@ -1,5 +1,3 @@
-// src/services/deliveryActions.ts
-// Actions du vendeur sur une livraison : enregistrer (avec notifications) et envoyer le total
 import { sendChatMessage } from './chatService';
 import type { DeliveryChanges } from './deliveryService';
 import { updateDelivery } from './deliveryService';
@@ -15,7 +13,6 @@ export function deliveryTotal(d: Pick<Delivery, 'productPrice' | 'deliveryFee'>)
   return d.productPrice + (d.deliveryFee ?? 0);
 }
 
-// Enregistre les changements et prévient l'acheteur (paiement reçu, commande livrée)
 export async function saveDelivery(delivery: Delivery, changes: DeliveryChanges): Promise<Delivery> {
   await updateDelivery(delivery.id, changes);
   const updated = { ...delivery, ...changes };
@@ -38,7 +35,6 @@ export async function saveDelivery(delivery: Delivery, changes: DeliveryChanges)
   return updated;
 }
 
-// Envoie le détail du total dans le chat, avec une notification
 export async function sendTotalToBuyer(delivery: Delivery): Promise<void> {
   const fee = delivery.deliveryFee ?? 0;
   const totalAmount = deliveryTotal(delivery);

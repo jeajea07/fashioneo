@@ -1,4 +1,3 @@
-<!-- src/components/BottomNav.vue — barre de navigation du bas (comme le template) -->
 <template>
   <nav v-if="visible" id="bottom-nav" class="bottom-nav" aria-label="Navigation principale">
     <button class="nav-item" :class="{ active: route.path === '/home' }" @click="go('/home')">
@@ -29,7 +28,6 @@ import { useToast } from '@/composables/useToast';
 const route = useRoute();
 const router = useRouter();
 
-// La barre n'apparaît que sur les pages principales
 const MAIN_PAGES = ['/home', '/profile', '/sell'];
 const visible = computed(() => MAIN_PAGES.includes(route.path));
 
@@ -37,7 +35,6 @@ const { showToast } = useToast();
 
 function go(path: string) {
   if (route.path === path) return;
-  // Page pas encore développée : on prévient au lieu d'afficher une page vide
   if (router.resolve(path).matched.length === 0) {
     showToast('Bientôt disponible.');
     return;

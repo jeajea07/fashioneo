@@ -1,4 +1,3 @@
-<!-- src/views/OrdersPage.vue — commandes issues des messages -->
 <template>
   <ion-page>
     <ion-content>
@@ -10,7 +9,6 @@
           fallback="/messages"
         />
 
-        <!-- Commandes reçues (je vends) / passées (j'achète) -->
         <div class="chips">
           <button class="chip" :class="{ active: tab === 'sales' }" @click="tab = 'sales'">
             Reçues ({{ sales.length }})
@@ -82,11 +80,9 @@ const statusClass: Record<OrderStatus, string> = {
   Livrée: 'done',
 };
 
-// Reçue : le client ; achat : le vendeur
 const personName = (o: Delivery) =>
   tab.value === 'sales' ? o.buyerName : userInfo(o.sellerId, 'Vendeur').name;
 
-// Dernier message de la conversation liée à la commande
 const lastMessage = (o: Delivery) =>
   conversations.value.find((c) => c.id === conversationId(o.clothingId, o.buyerId))?.lastMessage ?? '';
 

@@ -1,11 +1,10 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.fashioneo.app', // même nom de package que l'app Android dans Firebase
+  appId: 'com.fashioneo.app',
   appName: 'Fashioneo',
-  webDir: 'dist', // dossier créé par « npm run build »
+  webDir: 'dist',
   plugins: {
-    // App ouverte : l'app affiche sa propre bannière, donc pas de notification système en double
     PushNotifications: {
       presentationOptions: [],
     },

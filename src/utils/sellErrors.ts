@@ -1,6 +1,3 @@
-// src/utils/sellErrors.ts
-// Message compréhensible pour une erreur pendant la publication / modification
-
 export function sellErrorMessage(error: unknown): string {
   const text = error instanceof Error ? error.message : '';
   const code = (error as { code?: string } | null)?.code ?? '';

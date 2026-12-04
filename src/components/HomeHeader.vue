@@ -1,4 +1,3 @@
-<!-- src/components/HomeHeader.vue -->
 <template>
   <header class="home-header fo-header-gradient">
     <div class="left">
@@ -8,7 +7,6 @@
       <img :src="logoSrc" alt="fashioneo" class="home-logo" />
     </div>
 
-    <!-- Messages / commandes et notifications -->
     <div class="actions">
       <MessagesButton />
       <NotificationBell />
@@ -22,11 +20,8 @@ import { arrowBackOutline } from 'ionicons/icons';
 import MessagesButton from '@/components/MessagesButton.vue';
 import NotificationBell from '@/components/NotificationBell.vue';
 
-// Le chemin du logo est donné par la page qui utilise ce composant
-// showBack = affiche la flèche retour (pages détail, chat...)
 defineProps<{ logoSrc: string; showBack?: boolean }>();
 
-// Quand on clique sur la flèche, on prévient la page
 const emit = defineEmits(['back']);
 </script>
 

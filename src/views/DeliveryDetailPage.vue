@@ -1,4 +1,3 @@
-<!-- src/views/DeliveryDetailPage.vue — Fiche livraison : détails et suivi d'une commande -->
 <template>
   <ion-page>
     <ion-content>
@@ -27,7 +26,6 @@
             <span class="date">Commandée le {{ orderedOn }}</span>
           </div>
 
-          <!-- Article -->
           <div class="pf-panel">
             <h3>Article</h3>
             <ArticleRow :clothing-id="delivery.clothingId" :title="delivery.productTitle" :price="delivery.productPrice" />
@@ -37,7 +35,6 @@
           </div>
 
           <form class="pf-stack" novalidate @submit.prevent="onSave">
-            <!-- Client -->
             <div class="pf-panel pf-stack">
               <h3>Client</h3>
               <label class="pf-label">Nom du client<input v-model="form.buyerName" class="pf-input" /></label>
@@ -64,7 +61,6 @@
               </label>
             </div>
 
-            <!-- Suivi -->
             <div class="pf-panel pf-stack">
               <h3>Suivi</h3>
               <label class="pf-label">
@@ -173,7 +169,6 @@ onIonViewWillEnter(async () => {
   try {
     const snap = await getDoc(doc(db, 'deliveries', String(route.params.id)));
     const d = snap.exists() ? ({ ...snap.data(), id: snap.id } as Delivery) : null;
-    // Seul le vendeur gère la fiche livraison
     delivery.value = d && d.sellerId === currentUser.id ? d : null;
     if (delivery.value) fillForm(delivery.value);
   } catch (e) {
@@ -184,7 +179,6 @@ onIonViewWillEnter(async () => {
   }
 });
 
-// Vérifie le formulaire et renvoie les changements (null si erreur)
 function collectChanges(): DeliveryChanges | null {
   const fee = feeValue.value;
   if (!form.buyerName.trim() || !form.address.trim()) {

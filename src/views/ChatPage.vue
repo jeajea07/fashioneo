@@ -1,4 +1,3 @@
-<!-- src/views/ChatPage.vue -->
 <template>
   <ion-page>
     <ion-content ref="content">
@@ -12,7 +11,6 @@
         <p v-if="!clothes" class="empty">Cette annonce n'existe plus.</p>
 
         <template v-else>
-          <!-- Rappel de l'article discuté -->
           <div class="recap">
             <img :src="clothes.imageUrls[0]" :alt="clothes.title" />
             <div>
@@ -24,7 +22,6 @@
             </div>
           </div>
 
-          <!-- Messages -->
           <div class="messages">
             <p v-if="messages.length === 0" class="no-message">
               Écris un message à {{ other.name }} pour commencer.
@@ -43,7 +40,6 @@
       </div>
     </ion-content>
 
-    <!-- Zone de saisie, toujours en bas -->
     <ion-footer v-if="clothes">
       <div class="input-bar">
         <input
@@ -86,19 +82,16 @@ const { showToast } = useToast();
 const { findById } = useCatalog();
 const { markConversationRead } = useInbox();
 
-// L'adresse est /chat/idDuVêtement/idDeLAcheteur
 const clothingId = route.params.clothingId as string;
 const buyerId = route.params.buyerId as string;
 
 const clothes = computed(() => findById(clothingId));
 const sellerId = computed(() => clothes.value?.sellerId ?? '');
 
-// Suis-je le vendeur de cette annonce ? Alors l'autre personne est l'acheteur
 const isSeller = computed(() => currentUser.id === sellerId.value);
 const otherId = computed(() => (isSeller.value ? buyerId : sellerId.value));
 const other = computed(() => userInfo(otherId.value));
 
-// Les messages de cette conversation (Firestore, en temps réel)
 const conversation = conversationId(clothingId, buyerId);
 const messages = ref<ChatMessage[]>([]);
 
@@ -109,13 +102,11 @@ function scrollToBottom() {
   nextTick(() => content.value?.$el.scrollToBottom(300));
 }
 
-// Descend en bas à chaque nouveau message
 watch(() => messages.value.length, scrollToBottom);
 
 let unsubscribe: Unsubscribe | null = null;
 let started = false;
 
-// Dès que l'annonce est connue : on ouvre la conversation et on écoute les messages
 async function start() {
   if (started || !clothes.value) return;
   started = true;
@@ -125,7 +116,6 @@ async function start() {
       conversation,
       (list) => {
         messages.value = list;
-        // Conversation à l'écran : ses notifications sont lues
         markConversationRead(clothingId, buyerId).catch(() => {});
       },
       (error) => {
@@ -134,15 +124,13 @@ async function start() {
       }
     );
 
-    // Si on arrive depuis "Faire une offre", le premier message est déjà prêt
     const offer = route.query.offer;
     if (offer) {
       const price = Number(offer).toLocaleString('fr-FR');
       await sendText(
         `Bonjour, je te propose ${price} Ar pour « ${clothes.value.title} ». Est-ce possible ?`,
-        false // la notification « offre » est déjà partie depuis la fiche
+        false
       );
-      // On efface l'offre de l'adresse pour ne pas renvoyer le message en revenant sur la page
       router.replace({ path: route.path });
     }
   } catch (error) {
@@ -170,12 +158,10 @@ async function sendText(text: string, notify = true) {
     clothingTitle: clothes.value?.title,
   });
 
-  // Nouvelle conversation : compteur "messages" de l'annonce
   if (isFirstMessage && !isSeller.value) bumpCounter(clothingId, 'messagesCount', 1).catch(() => {});
 
   if (!notify) return;
 
-  // Notification à l'autre personne (sans "await" : envoyée dès que le téléphone a du réseau)
   sendNotification({
     userId: otherId.value,
     type: 'message',
@@ -190,7 +176,7 @@ function send() {
   if (!text || !clothes.value) return;
   draft.value = '';
   sendText(text).catch(() => {
-    draft.value = text; // on garde le texte pour réessayer
+    draft.value = text;
     showToast('Message non envoyé. Vérifie ta connexion.');
   });
 }
@@ -249,7 +235,7 @@ function send() {
   border-radius: 18px;
   font-size: 0.88rem;
   line-height: 1.4;
-  white-space: pre-line;   /* garde les retours à la ligne du message "total à payer" */
+  white-space: pre-line;
 }
 
 .bubble--me {
@@ -264,7 +250,6 @@ function send() {
   color: var(--night-bordeaux);
 }
 
-/* Zone de saisie */
 .input-bar {
   display: flex;
   align-items: center;

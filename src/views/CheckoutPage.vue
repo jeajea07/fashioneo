@@ -1,4 +1,3 @@
-<!-- src/views/CheckoutPage.vue -->
 <template>
   <ion-page>
     <ion-content>
@@ -14,7 +13,6 @@
         <div v-else class="content">
           <h1 class="fo-title">Finaliser l'achat</h1>
 
-          <!-- Récapitulatif de l'article -->
           <div class="recap">
             <img :src="clothes.imageUrls[0]" :alt="clothes.title" />
             <div class="recap-info">
@@ -25,7 +23,6 @@
           </div>
 
           <form novalidate @submit.prevent="confirmOrder">
-            <!-- Coordonnées -->
             <section class="block">
               <h2 class="block-title"><ion-icon :icon="personOutline" /> Tes coordonnées</h2>
 
@@ -49,7 +46,6 @@
               </label>
             </section>
 
-            <!-- Adresse -->
             <section class="block">
               <h2 class="block-title"><ion-icon :icon="locationOutline" /> Adresse de livraison</h2>
 
@@ -81,7 +77,6 @@
               </label>
             </section>
 
-            <!-- Total -->
             <section class="block total-block">
               <div class="total-row"><span>Article</span><strong>{{ clothes.price.toLocaleString('fr-FR') }} Ar</strong></div>
               <div class="total-row"><span>Livraison</span><span class="muted">fixée par le vendeur</span></div>
@@ -127,7 +122,6 @@ const { findById } = useCatalog();
 const id = route.params.id as string;
 const clothes = computed(() => findById(id));
 
-// Pré-rempli avec le profil de l'acheteur
 const form = reactive({
   fullName: profile.value
     ? `${profile.value.firstName} ${profile.value.lastName}`.trim()
@@ -140,7 +134,6 @@ const form = reactive({
 
 const sending = ref(false);
 
-// Erreur affichée sous chaque champ ('' = pas d'erreur)
 const errors = reactive({ fullName: '', phone: '', city: '', address: '' });
 
 function validate(): boolean {
@@ -172,13 +165,11 @@ async function confirmOrder() {
   const item = clothes.value;
 
   try {
-    // Évite de commander deux fois la même pièce
     if (await hasPendingOrder(id, currentUser.id)) {
       showToast('Tu as déjà commandé cette pièce.');
       return;
     }
 
-    // 1. On crée la ligne de livraison (frais à définir par le vendeur, pas encore payé)
     await createDelivery({
       clothingId: id,
       sellerId: item.sellerId,
@@ -195,7 +186,6 @@ async function confirmOrder() {
       deliveryStatus: 'en_cours',
     });
 
-    // 2. Premier message dans le chat avec le vendeur
     await sendChatMessage({
       clothingId: id,
       sellerId: item.sellerId,
@@ -205,7 +195,6 @@ async function confirmOrder() {
       text: `Bonjour, je viens de commander « ${item.title} ». Peux-tu m'envoyer le total avec les frais de livraison ?`,
     });
 
-    // 3. Push au vendeur (sans "await" : si pas de réseau, Firestore garde l'envoi en attente)
     sendNotification({
       userId: item.sellerId,
       type: 'order',
@@ -216,7 +205,6 @@ async function confirmOrder() {
 
     showToast('Commande envoyée au vendeur !');
 
-    // On ouvre le chat pour attendre le total
     router.replace('/chat/' + id + '/' + currentUser.id);
   } catch (error) {
     console.error(error);

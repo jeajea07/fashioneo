@@ -1,72 +1,53 @@
-// src/services/systemNotifier.ts
-// Affiche une notification dans la barre du téléphone (hors de l'app) quand
-// l'app est en arrière-plan, sans serveur (plugin Local Notifications).
-//
-// - Avec les Cloud Functions déployées (plan Blaze), c'est le vrai push (FCM) qui
-//   s'en charge, même app fermée : mettre VITE_PUSH_SERVER=true dans .env pour
-//   désactiver ce relais et éviter les doublons.
-// - Sans Cloud Functions, ce relais marche tant qu'Android garde l'app en mémoire
-//   (arrière-plan), mais pas quand l'app est complètement fermée.
 import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 
-const CHANNEL_ID = 'fashioneo';
-const pushServerDeployed = import.meta.env.VITE_PUSH_SERVER === 'true';
+// Notifications du téléphone quand l'app est en arrière-plan (sans serveur).
+// Avec les Cloud Functions déployées, mettre VITE_PUSH_SERVER=true : le vrai push prend le relais.
+const enabled = Capacitor.isNativePlatform() && import.meta.env.VITE_PUSH_SERVER !== 'true';
 let ready = false;
 
-export function systemNotificationsEnabled(): boolean {
-  return Capacitor.isNativePlatform() && !pushServerDeployed;
-}
-
-// Permission + canal Android + clic sur la notification
-export async function initSystemNotifications(onOpen: (data: Record<string, string>) => void): Promise<void> {
-  if (!systemNotificationsEnabled() || ready) return;
-  ready = true;
+export async function initSystemNotifications(onOpen: (data: Record<string, string>) => void) {
+  if (!enabled || ready) return;
 
   const permission = await LocalNotifications.requestPermissions();
-  if (permission.display !== 'granted') {
-    ready = false;
-    return;
-  }
+  if (permission.display !== 'granted') return;
 
   await LocalNotifications.createChannel({
-    id: CHANNEL_ID,
+    id: 'fashioneo',
     name: 'Fashioneo',
     description: 'Offres, messages, commandes et ventes',
-    importance: 5, // bannière + son
-    visibility: 1,
-  }).catch(() => {});
+    importance: 5,
+  });
 
   await LocalNotifications.addListener('localNotificationActionPerformed', (action) => {
-    onOpen((action.notification.extra ?? {}) as Record<string, string>);
+    onOpen(action.notification.extra);
   });
+
+  ready = true;
 }
 
-// Identifiant numérique stable à partir de l'id Firestore (exigé par Android)
-function numericId(id: string): number {
-  let hash = 0;
-  for (const char of id) hash = (hash * 31 + char.charCodeAt(0)) | 0;
-  return Math.abs(hash);
+// Android demande un identifiant numérique : on le calcule à partir de l'id Firestore
+function numberFromId(id: string): number {
+  let result = 0;
+  for (let i = 0; i < id.length; i++) {
+    result = (result * 31 + id.charCodeAt(i)) % 2000000000;
+  }
+  return result;
 }
 
-export async function showSystemNotification(n: {
-  id: string;
-  title: string;
-  body: string;
-  data: Record<string, string>;
-}): Promise<void> {
-  if (!systemNotificationsEnabled() || !ready) return;
+export async function showSystemNotification(id: string, title: string, body: string, data: Record<string, string>) {
+  if (!ready) return;
   await LocalNotifications.schedule({
     notifications: [
       {
-        id: numericId(n.id),
-        title: n.title,
-        body: n.body,
-        largeBody: n.body,
-        channelId: CHANNEL_ID,
+        id: numberFromId(id),
+        title,
+        body,
+        largeBody: body,
+        channelId: 'fashioneo',
         smallIcon: 'ic_stat_fashioneo',
         iconColor: '#A53860',
-        extra: n.data,
+        extra: data,
       },
     ],
   });

@@ -1,7 +1,5 @@
-<!-- src/components/ProfileHeader.vue — couverture, avatar, nom, pseudo, bio -->
 <template>
   <div class="profile-cover">
-    <!-- Barre du haut : retour + logo à gauche, actions à droite -->
     <div class="cover-bar">
       <div class="cover-left">
         <button v-if="showBack" class="round" aria-label="Retour" @click="emit('back')">

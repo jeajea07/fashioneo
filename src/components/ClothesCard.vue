@@ -1,13 +1,10 @@
-<!-- src/components/ClothesCard.vue -->
 <template>
   <article class="fo-card card" @click="emit('open', clothes.id)">
     <div class="card-photo">
       <img :src="clothes.imageUrls[0]" :alt="clothes.title" />
 
-      <!-- Badge "Mon annonce" si le vêtement appartient à l'utilisateur -->
       <span v-if="isMine" class="fo-badge fo-badge--own card-own">Mon annonce</span>
 
-      <!-- Bouton cœur : .stop empêche d'ouvrir la page détail en même temps -->
       <button class="heart" aria-label="Favori" @click.stop="emit('favorite', clothes.id)">
         <ion-icon :icon="isFavorite ? heart : heartOutline" />
       </button>
@@ -19,7 +16,6 @@
 
       <p class="card-meta">
         {{ clothes.size }} ·
-        <!-- Badge d'état -->
         <span v-if="clothes.condition === 'neuf'" class="fo-badge fo-badge--new">Neuf importé</span>
         <span v-else class="fo-badge">Occasion</span>
       </p>
@@ -32,15 +28,12 @@ import { IonIcon } from '@ionic/vue';
 import { heart, heartOutline } from 'ionicons/icons';
 import { Clothes } from '@/types/clothes';
 
-// Les infos viennent de la page qui utilise ce composant
 defineProps<{
   clothes: Clothes;
   isFavorite: boolean;
   isMine: boolean;
 }>();
 
-// Clic sur le cœur : on envoie l'id du vêtement
-// Clic sur la carte : on demande d'ouvrir la page détail
 const emit = defineEmits(['favorite', 'open']);
 </script>
 

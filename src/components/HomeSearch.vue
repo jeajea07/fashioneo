@@ -1,4 +1,3 @@
-<!-- src/components/HomeSearch.vue -->
 <template>
   <div class="search">
     <ion-icon :icon="searchOutline" class="search-icon" />
@@ -11,7 +10,6 @@
       @input="emit('search', keyword)"
     />
 
-    <!-- Bouton caméra (on s'en occupera dans une prochaine tâche) -->
     <button class="camera" aria-label="Recherche par photo" @click="emit('camera')">
       <ion-icon :icon="cameraOutline" />
     </button>
@@ -23,11 +21,8 @@ import { ref } from 'vue';
 import { IonIcon } from '@ionic/vue';
 import { searchOutline, cameraOutline } from 'ionicons/icons';
 
-// Le texte tapé par l'utilisateur
 const keyword = ref('');
 
-// À chaque lettre tapée, on prévient la page avec le mot-clé
-// Quand on clique sur la caméra, on prévient aussi la page
 const emit = defineEmits(['search', 'camera']);
 </script>
 

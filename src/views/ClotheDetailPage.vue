@@ -1,4 +1,3 @@
-<!-- src/views/ClotheDetailPage.vue -->
 <template>
   <ion-page>
     <ion-content>
@@ -13,7 +12,6 @@
         <p v-else-if="!clothes" class="empty">Cette annonce n'existe plus.</p>
 
         <template v-else>
-          <!-- Galerie de photos : on fait glisser avec le doigt -->
           <div class="gallery-wrap">
             <div class="gallery" @scroll="onGalleryScroll">
               <img
@@ -24,12 +22,10 @@
               />
             </div>
 
-            <!-- Cœur (seulement sur l'annonce d'un autre vendeur) -->
             <button v-if="!isMine" class="heart" aria-label="Favori" @click="toggleFavorite(clothes.id)">
               <ion-icon :icon="isFavorite ? heart : heartOutline" />
             </button>
 
-            <!-- Petits points : quelle photo est affichée -->
             <div v-if="photos.length > 1" class="dots">
               <span
                 v-for="(url, index) in photos"
@@ -40,7 +36,6 @@
             </div>
           </div>
 
-          <!-- ============ VERSION : ANNONCE D'UN AUTRE VENDEUR ============ -->
           <div class="content">
             <div class="title-row">
               <h1 class="title">{{ clothes.title }}</h1>
@@ -64,7 +59,6 @@
             <p class="description">{{ clothes.description || 'Pas de description.' }}</p>
             <p class="date">Publié le {{ publishedDate }}</p>
 
-            <!-- Carte du vendeur -->
             <div class="seller">
               <div class="seller-avatar">
                 <img v-if="seller.imageUrl" :src="seller.imageUrl" :alt="seller.name" />
@@ -91,7 +85,6 @@
             <ion-button expand="block" fill="outline" color="primary" @click="contactSeller">
               Contacter le vendeur
             </ion-button>
-            <!-- Pas encore de logique : juste un message -->
             <ion-button
               expand="block"
               fill="outline"
@@ -133,14 +126,12 @@ const { showToast } = useToast();
 const { favorites, toggleFavorite } = useFavorites();
 const { findById, loading } = useCatalog();
 
-// L'annonce demandée : l'id est dans l'adresse (/clothes/3)
 const id = route.params.id as string;
 const clothes = computed(() => findById(id));
 
 const isMine = computed(() => clothes.value?.sellerId === currentUser.id);
 const isFavorite = computed(() => favorites.value.includes(id));
 
-// Infos du vendeur (son profil Firestore)
 const seller = computed(() => userInfo(clothes.value?.sellerId ?? '', 'Vendeur'));
 
 const conditionLabel = computed(() =>
@@ -159,9 +150,6 @@ const publishedDate = computed(() =>
 
 const photos = computed(() => clothes.value?.imageUrls ?? []);
 
-// Dès que l'annonce est connue :
-// - si c'est la mienne, on ouvre la page de gestion (modifier, statut, supprimer)
-// - sinon on compte une vue (une seule fois)
 let viewCounted = false;
 watch(
   clothes,
@@ -177,7 +165,6 @@ watch(
   { immediate: true }
 );
 
-// ---------- Galerie ----------
 const currentPhoto = ref(0);
 
 function onGalleryScroll(event: Event) {
@@ -185,22 +172,18 @@ function onGalleryScroll(event: Event) {
   currentPhoto.value = Math.round(gallery.scrollLeft / gallery.clientWidth);
 }
 
-// ---------- Actions ----------
 function goBack() {
   router.back();
 }
 
-// Ouvre le formulaire de livraison
 function buy() {
   router.push('/checkout/' + id);
 }
 
-// Ouvre le chat sans offre
 function contactSeller() {
   router.push('/chat/' + id + '/' + currentUser.id);
 }
 
-// Demande un prix, envoie la notification au vendeur, puis ouvre le chat avec l'offre
 async function makeOffer() {
   if (!clothes.value) return;
 
@@ -216,11 +199,9 @@ async function makeOffer() {
           const amount = Number(data.amount);
           if (!amount || amount <= 0) {
             showToast('Entre un prix valide.');
-            return false; // garde la fenêtre ouverte
+            return false;
           }
 
-          // Pas de "await" : sans réseau, Firestore garde l'envoi en attente
-          // et le fait dès que la connexion revient (app ouverte)
           sendOfferNotification({
             sellerId: clothes.value!.sellerId,
             buyerId: currentUser.id,
@@ -255,7 +236,6 @@ async function makeOffer() {
   text-align: center;
 }
 
-/* Galerie */
 .gallery-wrap {
   position: relative;
 }
@@ -263,7 +243,7 @@ async function makeOffer() {
 .gallery {
   display: flex;
   overflow-x: auto;
-  scroll-snap-type: x mandatory;   /* chaque photo s'arrête bien au centre */
+  scroll-snap-type: x mandatory;
   scrollbar-width: none;
 }
 
@@ -316,9 +296,8 @@ async function makeOffer() {
   background: white;
 }
 
-/* Contenu */
 .content {
-  padding: 18px 18px 110px;       /* le bas laisse la place à la barre de navigation */
+  padding: 18px 18px 110px;
 }
 
 .title-row {
@@ -396,7 +375,6 @@ async function makeOffer() {
   opacity: 0.6;
 }
 
-/* Carte vendeur */
 .seller {
   display: flex;
   align-items: center;
@@ -473,7 +451,6 @@ async function makeOffer() {
   font-weight: 600;
 }
 
-/* Formulaire */
 .form {
   display: flex;
   flex-direction: column;
@@ -489,6 +466,6 @@ async function makeOffer() {
 }
 
 .chips-box {
-  margin: 0 -18px 16px;           /* les chips ont déjà leur propre marge de 18px */
+  margin: 0 -18px 16px;
 }
 </style>

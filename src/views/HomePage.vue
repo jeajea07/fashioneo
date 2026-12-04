@@ -1,8 +1,6 @@
-<!-- src/views/HomePage.vue -->
 <template>
   <ion-page>
     <ion-content>
-      <!-- Pull-to-refresh : tirer vers le bas pour actualiser -->
       <ion-refresher slot="fixed" @ionRefresh="onRefresh">
         <ion-refresher-content />
       </ion-refresher>
@@ -18,7 +16,6 @@
 
         <HomeSearch @search="onSearch" @camera="onCamera" />
 
-        <!-- Filtres par catégorie -->
         <div class="filters">
           <FilterChips
             :options="categories"
@@ -27,7 +24,6 @@
           />
         </div>
 
-        <!-- Filtres par état -->
         <div class="filters">
           <FilterChips
             :options="conditions"
@@ -36,13 +32,11 @@
           />
         </div>
 
-        <!-- Titre + compteur -->
         <div class="list-header">
           <h2 class="fo-title">À découvrir</h2>
           <span class="count">{{ filteredClothes.length }} pièces</span>
         </div>
 
-        <!-- 1. Chargement : cartes grises (skeleton) -->
         <div v-if="loading" class="grid">
           <div v-for="n in 4" :key="n" class="fo-card">
             <ion-skeleton-text animated style="height: 170px; margin: 0" />
@@ -53,7 +47,6 @@
           </div>
         </div>
 
-        <!-- 2. Liste vide -->
         <p v-else-if="allClothes.length === 0" class="empty">
           Aucune pièce en vente pour le moment.<br />
           Touche « Vendre » pour publier la première !
@@ -62,7 +55,6 @@
           Aucune pièce ne correspond à ta recherche.
         </p>
 
-        <!-- 3. Grille de vêtements -->
         <div v-else class="grid">
           <ClothesCard
             v-for="item in displayedClothes"
@@ -76,7 +68,6 @@
         </div>
       </div>
 
-      <!-- Défilement infini : charge 4 pièces de plus en bas de la liste -->
       <ion-infinite-scroll
         :disabled="displayedClothes.length >= filteredClothes.length"
         @ionInfinite="onInfinite"
@@ -116,34 +107,25 @@ const router = useRouter();
 const { showToast } = useToast();
 const { favorites, toggleFavorite } = useFavorites();
 
-// Utilisateur provisoire (défini dans src/data/currentUser.ts)
 const user = currentUser;
 
-// Recherche : mot-clé tapé
 const searchKeyword = ref('');
 
-// Filtres : l'ordre de "categories" correspond au categoryId
-// (0 = Tous, 1 = Robes, 2 = Hauts, ...)
 const conditions = ['Tout état', 'Neuf importé', 'Occasion'];
 const selectedCategory = ref('Tous');
 const selectedCondition = ref('Tout état');
 
-// Liste des vêtements (Firestore, mise à jour en temps réel) et état de chargement
 const { items, loading } = useCatalog();
 
-// On n'affiche pas les pièces vendues ou réservées des autres vendeurs
 const allClothes = computed(() =>
   items.value.filter(
     (item) => !item.status || item.status === 'en_vente' || item.sellerId === user.id
   )
 );
 
-// Pagination : on affiche 4 pièces à la fois
 const pageSize = 4;
 const visibleCount = ref(pageSize);
 
-
-// Les vêtements qui correspondent à la recherche et aux filtres
 const filteredClothes = computed(() => {
   const keyword = searchKeyword.value.trim().toLowerCase();
   const categoryId = categories.indexOf(selectedCategory.value);
@@ -163,11 +145,8 @@ const filteredClothes = computed(() => {
   });
 });
 
-// Seulement les premières pièces (pour la pagination)
 const displayedClothes = computed(() => filteredClothes.value.slice(0, visibleCount.value));
 
-
-// L'avatar ouvre le profil (les livraisons sont accessibles depuis le profil)
 function onAvatar() {
   router.replace('/profile');
 }
@@ -177,7 +156,6 @@ function onSearch(keyword: string) {
   visibleCount.value = pageSize;
 }
 
-// Recherche par image : pas encore disponible
 function onCamera() {
   showToast('Fonctionnalités à venir');
 }
@@ -192,23 +170,20 @@ function onCondition(condition: string) {
   visibleCount.value = pageSize;
 }
 
-// Ouvre la page détail du vêtement
 function openDetail(id: string) {
   router.push('/clothes/' + id);
 }
 
-// Défilement infini : on affiche 4 pièces de plus
 function onInfinite(event: InfiniteScrollCustomEvent) {
   setTimeout(() => {
     visibleCount.value += pageSize;
-    event.target.complete(); // dit à Ionic que le chargement est terminé
+    event.target.complete();
   }, 500);
 }
 
-// Pull-to-refresh : la liste est déjà à jour en temps réel, on revient juste au début
 function onRefresh(event: RefresherCustomEvent) {
   visibleCount.value = pageSize;
-  setTimeout(() => event.target.complete(), 400); // cache le petit cercle de chargement
+  setTimeout(() => event.target.complete(), 400);
 }
 </script>
 
@@ -244,9 +219,9 @@ function onRefresh(event: RefresherCustomEvent) {
 
 .grid {
   display: grid;
-  grid-template-columns: 1fr 1fr; /* 2 colonnes */
+  grid-template-columns: 1fr 1fr;
   gap: 12px;
-  padding: 0 18px 100px;          /* le bas laisse la place à la barre de navigation */
+  padding: 0 18px 100px;
 }
 
 .skeleton-info {

@@ -1,7 +1,3 @@
-// src/utils/authValidation.ts
-// Vérifications des formulaires avant d'appeler Firebase.
-// Renvoie le message d'erreur à afficher, ou '' si tout est correct.
-
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function validateLogin(email: string, password: string): string {

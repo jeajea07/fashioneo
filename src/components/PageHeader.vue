@@ -1,4 +1,3 @@
-<!-- src/components/PageHeader.vue — en-tête des sous-pages : retour + titre -->
 <template>
   <header class="page-header fo-header-gradient">
     <button v-if="!noBack" class="round" aria-label="Retour" @click="goBack">
@@ -28,7 +27,6 @@ const props = defineProps<{
 
 const ionRouter = useIonRouter();
 
-// Revient à la page précédente, ou à la page de secours si on est arrivé directement ici
 function goBack() {
   if (ionRouter.canGoBack()) ionRouter.back();
   else ionRouter.navigate(props.fallback ?? '/profile', 'back', 'replace');

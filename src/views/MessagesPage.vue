@@ -1,11 +1,9 @@
-<!-- src/views/MessagesPage.vue — mes conversations + accès aux commandes -->
 <template>
   <ion-page>
     <ion-content>
       <div class="pf-page inbox">
         <PageHeader eyebrow="Tes échanges" title="Messages" fallback="/home" />
 
-        <!-- Accès aux commandes -->
         <button class="orders-entry" @click="router.push('/orders')">
           <span class="ico"><ion-icon :icon="receiptOutline" /></span>
           <span class="orders-text">
@@ -79,21 +77,22 @@ const openOrders = computed(
   () => [...sales.value, ...purchases.value].filter((d) => orderStatus(d) !== 'Livrée').length
 );
 
-// L'autre personne de la conversation
 const other = (c: Conversation) =>
   userInfo(c.sellerId === currentUser.id ? c.buyerId : c.sellerId);
 
 const titleOf = (c: Conversation) => c.clothingTitle || findById(c.clothingId)?.title || 'Article';
 
-// "09:15", "Hier", "lun.", "12 nov."
-function timeLabel(ms: number): string {
+function timeLabel(ms: number) {
   if (!ms) return '';
   const date = new Date(ms);
-  const now = new Date();
-  const days = Math.floor((now.setHours(0, 0, 0, 0) - new Date(ms).setHours(0, 0, 0, 0)) / 86400000);
-  if (days === 0) return date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-  if (days === 1) return 'Hier';
-  if (days < 7) return date.toLocaleDateString('fr-FR', { weekday: 'short' });
+  const today = new Date();
+  const yesterday = new Date();
+  yesterday.setDate(today.getDate() - 1);
+
+  if (date.toDateString() === today.toDateString()) {
+    return date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  }
+  if (date.toDateString() === yesterday.toDateString()) return 'Hier';
   return date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
 }
 

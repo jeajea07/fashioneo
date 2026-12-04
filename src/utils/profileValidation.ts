@@ -1,7 +1,3 @@
-// src/utils/profileValidation.ts
-// Vérifications du formulaire « Modifier le profil ».
-// Renvoie le message d'erreur à afficher, ou '' si tout est correct.
-
 export interface ProfileForm {
   firstName: string;
   lastName: string;

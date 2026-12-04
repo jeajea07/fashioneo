@@ -1,12 +1,10 @@
-// src/composables/useUsers.ts
-// Infos publiques des autres utilisateurs (vendeurs, clients), gardées en mémoire
 import { reactive } from 'vue';
 
 import { getUserProfile } from '@/services/userService';
 import type { User } from '@/types/user';
 
+// Profils déjà chargés (null = en cours de chargement ou introuvable)
 const cache = reactive<Record<string, User | null>>({});
-const pending = new Set<string>();
 
 export interface PublicUser {
   id: string;
@@ -17,14 +15,12 @@ export interface PublicUser {
   verified: boolean;
 }
 
-// Lecture réactive : renvoie tout de suite une valeur par défaut, puis le vrai profil une fois chargé
 export function userInfo(id: string, fallback = 'Utilisateur'): PublicUser {
-  if (id && !(id in cache) && !pending.has(id)) {
-    pending.add(id);
+  if (id && !(id in cache)) {
+    cache[id] = null;
     getUserProfile(id)
       .then((user) => (cache[id] = user))
-      .catch(() => (cache[id] = null))
-      .finally(() => pending.delete(id));
+      .catch((error) => console.error(error));
   }
   const user = cache[id];
   return {

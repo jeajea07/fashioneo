@@ -1,6 +1,3 @@
-// src/data/profileOptions.ts
-// Choix proposés pour les préférences de style (mêmes valeurs que le template)
-
 export const styleColors: Record<string, string> = {
   Rose: '#ffa5ab',
   Beige: '#dfc2a1',

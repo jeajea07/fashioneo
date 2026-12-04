@@ -1,4 +1,3 @@
-<!-- src/views/NotificationsPage.vue — toutes mes notifications -->
 <template>
   <ion-page>
     <ion-content>
@@ -70,11 +69,9 @@ const icons: Record<NotificationType, string> = {
   info: notificationsOutline,
 };
 
-
 const iconFor = (type: NotificationType) => icons[type] ?? notificationsOutline;
 const titleFor = (type: NotificationType) => notificationTitles[type] ?? 'Fashioneo';
 
-// "à l'instant", "il y a 5 min", "il y a 2 h", "hier", "12 nov."
 function timeAgo(n: AppNotification): string {
   const date = n.createdAt?.toDate?.();
   if (!date) return '';
@@ -89,7 +86,7 @@ function timeAgo(n: AppNotification): string {
 
 function open(n: AppNotification) {
   markRead(n.id);
-  router.push(notificationRoute(n));
+  router.push(notificationRoute(n.type, n.clothingId, n.buyerId));
 }
 </script>
 

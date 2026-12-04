@@ -1,5 +1,3 @@
-// src/services/chatService.ts
-// Conversations en temps réel : chats/{idVêtement_idAcheteur}/messages
 import {
   addDoc, collection, doc, onSnapshot, orderBy, query, serverTimestamp, setDoc,
 } from 'firebase/firestore';
@@ -14,12 +12,10 @@ export interface ChatMessage {
   createdAt: number;
 }
 
-// Une conversation = un vêtement + un acheteur
 export function conversationId(clothingId: string, buyerId: string): string {
   return clothingId + '_' + buyerId;
 }
 
-// Crée (ou met à jour) la conversation : seuls le vendeur et l'acheteur y ont accès
 export async function ensureConversation(
   clothingId: string,
   sellerId: string,
@@ -41,7 +37,6 @@ export async function sendChatMessage(params: {
   clothingTitle?: string;
 }): Promise<void> {
   await ensureConversation(params.clothingId, params.sellerId, params.buyerId);
-  // Aperçu affiché dans la liste des messages
   await setDoc(
     doc(db, 'chats', conversationId(params.clothingId, params.buyerId)),
     {
@@ -59,7 +54,6 @@ export async function sendChatMessage(params: {
   });
 }
 
-// Écoute les messages ; renvoie la fonction pour arrêter l'écoute
 export function listenMessages(
   conversation: string,
   onMessages: (messages: ChatMessage[]) => void,

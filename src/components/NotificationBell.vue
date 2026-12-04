@@ -1,4 +1,3 @@
-<!-- src/components/NotificationBell.vue — cloche avec le nombre de notifications non lues -->
 <template>
   <button class="bell" :aria-label="label" @click="router.push('/notifications')">
     <ion-icon :icon="unreadCount > 0 ? notifications : notificationsOutline" />

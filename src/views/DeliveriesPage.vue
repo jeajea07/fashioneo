@@ -1,4 +1,3 @@
-<!-- src/views/DeliveriesPage.vue — Mes livraisons : liste avec tri, accès à la fiche -->
 <template>
   <ion-page>
     <ion-content>
@@ -10,7 +9,6 @@
           fallback="/profile"
         />
 
-        <!-- Boutons de tri -->
         <div class="chips">
           <button
             v-for="f in filters"
@@ -76,7 +74,6 @@ import '@/theme/forms.css';
 type Filter = 'toutes' | 'en_cours' | 'termine' | 'non_paye';
 
 const router = useRouter();
-// Les commandes de MES ventes, en temps réel
 const { sales, loading } = useInbox();
 
 const filters: { value: Filter; label: string }[] = [

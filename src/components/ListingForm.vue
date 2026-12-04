@@ -1,7 +1,5 @@
-<!-- src/components/ListingForm.vue — formulaire d'annonce (Vendre et Modifier) -->
 <template>
   <form class="pf-stack" novalidate @submit.prevent="onSubmit">
-    <!-- Photos -->
     <div class="pf-panel">
       <button
         v-if="photos.length === 0"
@@ -36,7 +34,6 @@
       </template>
     </div>
 
-    <!-- Détails -->
     <div class="pf-panel pf-stack">
       <label class="pf-label">
         Titre de l'annonce
@@ -158,7 +155,6 @@ const fields = reactive<ListingFields>({ ...emptyFields(), ...props.initialField
 const photos = ref<string[]>([...(props.initialPhotos ?? [])]);
 const error = ref('');
 
-// Appareil photo ou galerie
 async function onAddPhotos() {
   const remaining = MAX_PHOTOS - photos.value.length;
   if (remaining <= 0) return showToast(`${MAX_PHOTOS} photos maximum.`);
@@ -189,7 +185,6 @@ function removePhoto(index: number) {
   photos.value.splice(index, 1);
 }
 
-// La photo principale est la première de la liste
 function makeMain(index: number) {
   const [photo] = photos.value.splice(index, 1);
   photos.value.unshift(photo);
@@ -208,7 +203,6 @@ function onSubmit() {
   emit('submit', cleaned, [...photos.value]);
 }
 
-// Le parent peut afficher une erreur (réseau...) ou vider le formulaire après publication
 function setError(message: string) {
   error.value = message;
 }

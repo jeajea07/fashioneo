@@ -1,33 +1,20 @@
-/* src/theme/variables.css — thème Fashioneo
-   Remplace le contenu du fichier généré par Ionic. */
-
 :root {
-  /* Toujours en clair, même si le téléphone est en mode sombre */
   color-scheme: light;
 
-  /* ---------- Palette Fashioneo ---------- */
-  --soft-apricot: #f9dbbd;      /* fond principal, cartes claires */
-  --cotton-candy: #ffa5ab;      /* accents doux, badges, tags, hover */
-  --blush-rose: #da627d;        /* boutons secondaires, icônes actives, liens */
-  --berry-crush: #a53860;       /* boutons principaux (CTA), titres importants */
-  --night-bordeaux: #450920;    /* texte principal, en-tête, barre de navigation */
+  --soft-apricot: #f9dbbd;
+  --cotton-candy: #ffa5ab;
+  --blush-rose: #da627d;
+  --berry-crush: #a53860;
+  --night-bordeaux: #450920;
 
-  /* Teinte dérivée (hors palette) : surface des cartes et des champs,
-     pour qu'ils se détachent du fond abricot. */
   --surface: #fffaf6;
 
-  /* Couleur des liens (change cette seule ligne pour la modifier partout) */
   --link-color: var(--blush-rose);
 
-  /* Dégradé de l'en-tête d'accueil (version du template) */
   --gradient-header: linear-gradient(135deg, var(--cotton-candy), var(--blush-rose) 45%, var(--berry-crush));
 
-  /* ---------- Police ---------- */
   --ion-font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
-  /* ---------- Couleurs Ionic ---------- */
-
-  /* primary = berry-crush (boutons principaux) */
   --ion-color-primary: #a53860;
   --ion-color-primary-rgb: 165, 56, 96;
   --ion-color-primary-contrast: #ffffff;
@@ -35,7 +22,6 @@
   --ion-color-primary-shade: #913154;
   --ion-color-primary-tint: #ae4c70;
 
-  /* secondary = blush-rose (boutons secondaires) */
   --ion-color-secondary: #da627d;
   --ion-color-secondary-rgb: 218, 98, 125;
   --ion-color-secondary-contrast: #450920;
@@ -43,7 +29,6 @@
   --ion-color-secondary-shade: #c0566e;
   --ion-color-secondary-tint: #de728a;
 
-  /* tertiary = cotton-candy (accents doux, badges) */
   --ion-color-tertiary: #ffa5ab;
   --ion-color-tertiary-rgb: 255, 165, 171;
   --ion-color-tertiary-contrast: #450920;
@@ -51,7 +36,6 @@
   --ion-color-tertiary-shade: #e09196;
   --ion-color-tertiary-tint: #ffaeb3;
 
-  /* light = soft-apricot */
   --ion-color-light: #f9dbbd;
   --ion-color-light-rgb: 249, 219, 189;
   --ion-color-light-contrast: #450920;
@@ -59,7 +43,6 @@
   --ion-color-light-shade: #dbc1a6;
   --ion-color-light-tint: #fadfc4;
 
-  /* dark = night-bordeaux */
   --ion-color-dark: #450920;
   --ion-color-dark-rgb: 69, 9, 32;
   --ion-color-dark-contrast: #ffffff;
@@ -67,29 +50,23 @@
   --ion-color-dark-shade: #3d081c;
   --ion-color-dark-tint: #582236;
 
-  /* Fond et texte de l'application */
   --ion-background-color: #f9dbbd;
   --ion-background-color-rgb: 249, 219, 189;
   --ion-text-color: #450920;
   --ion-text-color-rgb: 69, 9, 32;
 
-  /* En-tête et barre de navigation = night-bordeaux */
   --ion-toolbar-background: #450920;
   --ion-toolbar-color: #ffffff;
   --ion-tab-bar-background: #450920;
-  --ion-tab-bar-color: rgba(249, 219, 189, 0.65);   /* onglet inactif */
-  --ion-tab-bar-color-selected: #da627d;            /* onglet actif (blush-rose) */
+  --ion-tab-bar-color: rgba(249, 219, 189, 0.65);
+  --ion-tab-bar-color-selected: #da627d;
 }
-
-/* ---------- Styles communs ---------- */
 
 a {
   color: var(--link-color);
   font-weight: 600;
 }
 
-/* Boutons : arrondis, sans majuscules forcées.
-   color="primary" = CTA, color="secondary" = action secondaire */
 ion-button {
   --border-radius: 999px;
   --box-shadow: none;
@@ -98,21 +75,18 @@ ion-button {
   letter-spacing: 0;
 }
 
-/* Titres importants */
 .fo-title {
   color: var(--berry-crush);
   font-weight: 800;
   letter-spacing: -0.02em;
 }
 
-/* Dégradé d'en-tête (à mettre sur le conteneur de l'en-tête d'accueil) */
 .fo-header-gradient {
   background: var(--gradient-header);
   border-radius: 0;
   padding-top: env(safe-area-inset-top, 0px);
 }
 
-/* Cartes */
 .fo-card {
   background: var(--surface);
   border-radius: 18px;
@@ -120,7 +94,6 @@ ion-button {
   box-shadow: 0 6px 18px rgba(69, 9, 32, 0.1);
 }
 
-/* Badges et tags */
 .fo-badge {
   display: inline-block;
   padding: 3px 10px;
@@ -130,10 +103,9 @@ ion-button {
   font-size: 0.72rem;
   font-weight: 700;
 }
-.fo-badge--new { background: var(--soft-apricot); }                          /* Neuf importé */
-.fo-badge--own { background: var(--night-bordeaux); color: #ffffff; }        /* Mon annonce */
+.fo-badge--new { background: var(--soft-apricot); }
+.fo-badge--own { background: var(--night-bordeaux); color: #ffffff; }
 
-/* Chips de filtre (catégories, état) */
 .fo-chip {
   display: inline-flex;
   align-items: center;
@@ -155,7 +127,6 @@ ion-button {
   .fo-chip:not(.fo-chip--active):hover { background: var(--cotton-candy); }
 }
 
-/* Champs de saisie (ion-input) */
 .fo-field {
   --background: var(--surface);
   --color: var(--night-bordeaux);
@@ -164,7 +135,6 @@ ion-button {
   --highlight-color-focused: var(--berry-crush);
 }
 
-/* Barre de recherche */
 ion-searchbar {
   --background: var(--surface);
   --color: var(--night-bordeaux);

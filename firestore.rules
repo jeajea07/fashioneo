@@ -4,7 +4,6 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
 
-    // Profils : lisibles par les membres connectés, modifiables par leur propriétaire
     match /users/{uid} {
       allow read: if signedIn();
       allow create: if isOwner(uid) && request.resource.data.email == request.auth.token.email;
@@ -15,7 +14,6 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Annonces : catalogue public, seul le vendeur modifie / supprime
     match /clothings/{id} {
       allow read: if true;
       allow create: if signedIn()
@@ -24,14 +22,12 @@ service cloud.firestore {
       allow update: if (isOwner(resource.data.sellerId)
           && request.resource.data.sellerId == resource.data.sellerId
           && validListing(request.resource.data))
-        // les autres membres ne peuvent toucher qu'aux compteurs (vues, favoris, messages)
         || (signedIn()
           && request.resource.data.diff(resource.data).affectedKeys()
                .hasOnly(['views', 'favoritesCount', 'messagesCount']));
       allow delete: if isOwner(resource.data.sellerId);
     }
 
-    // Une annonce correcte : titre, prix > 0, 1 à 6 photos
     function validListing(data) {
       return data.title is string && data.title.size() >= 3 && data.title.size() <= 60
         && data.price is number && data.price > 0
@@ -43,14 +39,12 @@ service cloud.firestore {
       allow create: if signedIn() && request.resource.data.sellerId == request.auth.uid;
     }
 
-    // Favoris : chacun ne voit et ne modifie que les siens
     match /favorites/{id} {
       allow read, delete: if signedIn() && resource.data.userId == request.auth.uid;
       allow create, update: if signedIn() && request.resource.data.userId == request.auth.uid
         && id == request.auth.uid + '_' + request.resource.data.clothingId;
     }
 
-    // Conversations : seulement le vendeur et l'acheteur
     match /chats/{chatId} {
       function isParticipant() {
         return signedIn() && request.auth.uid in
@@ -68,7 +62,6 @@ service cloud.firestore {
       }
     }
 
-    // Commandes : créées par l'acheteur, gérées par le vendeur
     match /deliveries/{id} {
       allow create: if signedIn() && request.resource.data.buyerId == request.auth.uid;
       allow read: if signedIn()
@@ -76,7 +69,6 @@ service cloud.firestore {
       allow update, delete: if signedIn() && resource.data.sellerId == request.auth.uid;
     }
 
-    // Notifications : chacun ne lit que les siennes ; on peut en envoyer aux autres
     match /notifications/{id} {
       allow read, delete: if signedIn() && resource.data.userId == request.auth.uid;
       allow update: if signedIn() && resource.data.userId == request.auth.uid
@@ -87,7 +79,6 @@ service cloud.firestore {
         && request.resource.data.read == false;
     }
 
-    // Jetons push : un téléphone enregistre son propre jeton
     match /pushTokens/{token} {
       allow read, delete: if signedIn() && resource.data.userId == request.auth.uid;
       allow create, update: if signedIn() && request.resource.data.userId == request.auth.uid;

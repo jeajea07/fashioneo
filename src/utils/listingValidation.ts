@@ -1,11 +1,8 @@
-// src/utils/listingValidation.ts
-// Vérifications du formulaire de vente.
-// Renvoie le message d'erreur à afficher, ou '' si tout est correct.
 import type { ListingFields } from '@/types/listing';
 
 export const TITLE_MAX = 60;
 export const DESCRIPTION_MAX = 500;
-export const PRICE_MAX = 100_000_000; // 100 millions Ar
+export const PRICE_MAX = 100_000_000;
 
 export function validateListing(fields: ListingFields, photoCount: number): string {
   if (photoCount < 1) return 'Ajoute au moins une photo.';

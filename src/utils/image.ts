@@ -1,7 +1,4 @@
-// src/utils/image.ts
-// Réduit une image (data URL) pour que l'envoi soit rapide même en 3G/4G
-
-export function resizeImage(dataUrl: string, maxSize = 400, quality = 0.8): Promise<string> {
+export function resizeImage(source: string, maxSize = 400, quality = 0.8): Promise<string> {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => {
@@ -15,6 +12,6 @@ export function resizeImage(dataUrl: string, maxSize = 400, quality = 0.8): Prom
       resolve(canvas.toDataURL('image/jpeg', quality));
     };
     img.onerror = () => reject(new Error('Image illisible'));
-    img.src = dataUrl;
+    img.src = source;
   });
 }

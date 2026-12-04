@@ -1,4 +1,4 @@
-import { Timestamp } from 'firebase/firestore';
+import type { Timestamp } from 'firebase/firestore';
 
 export interface Clothes {
   id: string;
@@ -6,10 +6,10 @@ export interface Clothes {
   description: string;
   size: string;
   color: string;
-  price: number;                    // en Ar
-  imageUrls: string[];              // plusieurs photos
-  categoryId: number;               // 1 = Robes, 2 = Hauts, 3 = Pantalons...
+  price: number;
+  imageUrls: string[];
+  categoryId: number;
   condition: 'neuf' | 'occasion';
-  sellerId: string;                 // uid du vendeur
+  sellerId: string;
   createdAt: Timestamp;
 }

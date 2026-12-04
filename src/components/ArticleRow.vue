@@ -1,4 +1,3 @@
-<!-- src/components/ArticleRow.vue — vignette d'un article (commande, livraison) -->
 <template>
   <div class="article-row">
     <img v-if="image" :src="image" alt="" />
@@ -17,7 +16,6 @@ import { computed } from 'vue';
 
 import { useCatalog } from '@/composables/useCatalog';
 
-// Titre et prix viennent de la commande (gardés même si l'annonce est supprimée)
 const props = defineProps<{ clothingId: string; title: string; price: number }>();
 
 const { findById } = useCatalog();

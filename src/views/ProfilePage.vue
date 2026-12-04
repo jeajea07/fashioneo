@@ -1,4 +1,3 @@
-<!-- src/views/ProfilePage.vue — Mon profil -->
 <template>
   <ion-page>
     <ion-content>
@@ -7,7 +6,6 @@
       </ion-refresher>
 
       <div class="profile">
-        <!-- Profil pas encore chargé (ou erreur Firestore) -->
         <div v-if="!profile" class="loading">
           <ion-spinner v-if="!loadError" name="crescent" />
           <template v-else>
@@ -35,7 +33,6 @@
             </div>
           </ProfileHeader>
 
-          <!-- Statistiques -->
           <div class="stats">
             <div class="stat"><b>{{ listings.length }}</b><small>Annonces</small></div>
             <div class="stat"><b>{{ soldCount }}</b><small>Vendus</small></div>
@@ -43,14 +40,12 @@
             <div class="stat"><b>{{ profile.reviewCount > 0 ? profile.rating.toFixed(1) : '–' }}</b><small>Note</small></div>
           </div>
 
-          <!-- Onglets -->
           <div class="tabs">
             <button :class="{ active: tab === 'listings' }" @click="tab = 'listings'">Mes annonces</button>
             <button :class="{ active: tab === 'favorites' }" @click="tab = 'favorites'">Favoris</button>
             <button :class="{ active: tab === 'reviews' }" @click="tab = 'reviews'">Avis</button>
           </div>
 
-          <!-- Mes annonces -->
           <section v-if="tab === 'listings'">
             <div v-if="listingsLoading" class="grid">
               <ion-skeleton-text v-for="n in 2" :key="n" animated class="skeleton" />
@@ -78,7 +73,6 @@
             </div>
           </section>
 
-          <!-- Favoris -->
           <section v-else-if="tab === 'favorites'">
             <p v-if="favoriteClothes.length === 0" class="empty">
               Touche le cœur d'une pièce pour la retrouver ici.
@@ -96,13 +90,11 @@
             </div>
           </section>
 
-          <!-- Avis -->
           <section v-else class="empty">
             <p>Aucun avis pour l'instant.</p>
             <small>Les acheteurs pourront te noter après une vente.</small>
           </section>
 
-          <!-- Préférences de style -->
           <section class="prefs">
             <h3>Mes préférences de style</h3>
             <div v-if="hasPreferences" class="tag-list">
@@ -160,7 +152,6 @@ const loadError = ref(false);
 
 const soldCount = computed(() => listings.value.filter((c) => c.status === 'vendu').length);
 
-// Favoris : on cherche les pièces dans le catalogue (Firestore)
 const { items: catalog } = useCatalog();
 const favoriteClothes = computed(() => {
   const all = catalog.value;
@@ -198,7 +189,6 @@ async function reload() {
   await loadListings();
 }
 
-// À chaque retour sur la page (après une modification, une vente...)
 onIonViewWillEnter(reload);
 
 async function onRefresh(event: RefresherCustomEvent) {
@@ -210,7 +200,6 @@ function openDetail(id: string) {
   router.push('/clothes/' + id);
 }
 
-// Mes annonces s'ouvrent dans la page de gestion (modifier, statut, supprimer)
 function openMine(id: string) {
   router.push('/my-clothes/' + id);
 }
@@ -251,7 +240,7 @@ function goSell() {
   max-width: 520px;
   min-height: 100%;
   margin: 0 auto;
-  padding-bottom: 110px; /* place pour la barre de navigation */
+  padding-bottom: 110px;
   background: var(--surface);
 }
 

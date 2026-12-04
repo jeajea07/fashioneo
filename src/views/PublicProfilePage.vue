@@ -1,4 +1,3 @@
-<!-- src/views/PublicProfilePage.vue — profil d'un autre vendeur (/sellers/:id) -->
 <template>
   <ion-page>
     <ion-content>
@@ -66,7 +65,6 @@ onIonViewWillEnter(async () => {
   try {
     const [profile, clothes] = await Promise.all([getUserProfile(id), getClothingsBySeller(id)]);
     seller.value = profile;
-    // Seulement les pièces encore disponibles
     listings.value = clothes.filter((c) => !c.status || c.status === 'en_vente');
   } catch (error) {
     console.error(error);

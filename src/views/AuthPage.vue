@@ -1,9 +1,7 @@
-<!-- src/views/AuthPage.vue — Connexion / Inscription -->
 <template>
   <ion-page>
     <ion-content>
       <div class="auth">
-        <!-- Bandeau illustré -->
         <section class="auth-art">
           <span class="orb orb-one" />
           <span class="orb orb-two" />
@@ -14,13 +12,11 @@
         </section>
 
         <section class="auth-card">
-          <!-- Onglets Connexion / Inscription -->
           <div class="segmented">
             <button :class="{ active: mode === 'login' }" @click="setMode('login')">Connexion</button>
             <button :class="{ active: mode === 'signup' }" @click="setMode('signup')">Inscription</button>
           </div>
 
-          <!-- Formulaire de connexion -->
           <form v-if="mode === 'login'" class="form-stack" novalidate @submit.prevent="onLogin">
             <label>
               Email
@@ -48,7 +44,6 @@
             </button>
           </form>
 
-          <!-- Formulaire d'inscription -->
           <form v-else class="form-stack" novalidate @submit.prevent="onSignup">
             <label>
               Nom complet
@@ -88,7 +83,6 @@
             </button>
           </form>
 
-          <!-- Google : seulement dans le navigateur (bloqué dans l'APK) -->
           <template v-if="!isNative">
             <div class="divider"><span>ou continuer avec</span></div>
             <button class="fo-btn google" :disabled="loading" @click="onGoogle">
@@ -135,7 +129,6 @@ function setMode(newMode: 'login' | 'signup') {
   confirm.value = '';
 }
 
-// Lance une action Firebase avec le spinner (empêche le double clic)
 async function run(action: () => Promise<void>, welcome: string) {
   loading.value = true;
   error.value = '';
@@ -178,7 +171,7 @@ async function onForgotPassword() {
         handler: (data: { email: string }) => {
           if (!data.email.includes('@')) {
             showToast('Adresse email invalide.');
-            return false; // garde l'alerte ouverte
+            return false;
           }
           resetPassword(data.email)
             .then(() => showToast('Email envoyé. Regarde aussi dans les spams.'))

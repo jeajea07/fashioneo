@@ -1,4 +1,3 @@
-<!-- src/views/EditProfilePage.vue — Modifier le profil -->
 <template>
   <ion-page>
     <ion-content>
@@ -6,7 +5,6 @@
         <PageHeader eyebrow="Ton espace" title="Modifier le profil" fallback="/profile" />
 
         <form v-if="profile" class="pf-stack" novalidate @submit.prevent="onSave">
-          <!-- Photo de profil -->
           <div class="pf-panel photo-edit">
             <div class="avatar">
               <img v-if="photo" :src="photo" alt="Photo de profil" />
@@ -22,7 +20,6 @@
             </div>
           </div>
 
-          <!-- Informations -->
           <div class="pf-panel pf-stack">
             <div class="pf-two-col">
               <label class="pf-label">Prénom<input v-model="form.firstName" class="pf-input" autocomplete="given-name" /></label>
@@ -48,7 +45,6 @@
             </label>
           </div>
 
-          <!-- Préférences de style -->
           <div id="preferences" class="pf-panel">
             <h3>Mes couleurs</h3>
             <div class="pf-chips">
@@ -143,7 +139,6 @@ const categoryIds = ref<number[]>([]);
 const error = ref('');
 const saving = ref(false);
 
-// Remplit le formulaire avec le profil actuel (à chaque ouverture de la page)
 function fillForm() {
   const p = profile.value;
   if (!p) return;
@@ -160,7 +155,6 @@ function fillForm() {
 
 onIonViewWillEnter(fillForm);
 
-// "Modifier mes préférences" ouvre directement la bonne section
 onIonViewDidEnter(() => {
   if (route.hash === '#preferences') {
     document.getElementById('preferences')?.scrollIntoView({ behavior: 'smooth' });
@@ -168,13 +162,12 @@ onIonViewDidEnter(() => {
 });
 
 // Ajoute la valeur si elle n'y est pas, sinon la retire
-function toggle<T>(list: T[], value: T) {
+function toggle(list: (string | number)[], value: string | number) {
   const index = list.indexOf(value);
   if (index === -1) list.push(value);
   else list.splice(index, 1);
 }
 
-// Le pseudo est toujours en minuscules sans espaces
 function normalizeUsername() {
   form.username = form.username.toLowerCase().replace(/\s+/g, '.');
 }
@@ -202,7 +195,6 @@ async function onSave() {
       return;
     }
 
-    // Nouvelle photo choisie (data URL) : on l'envoie d'abord
     let imageUrl = photo.value;
     if (imageUrl.startsWith('data:')) imageUrl = await uploadAvatar(p.id, imageUrl);
 

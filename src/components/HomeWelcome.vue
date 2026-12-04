@@ -1,4 +1,3 @@
-<!-- src/components/HomeWelcome.vue -->
 <template>
   <section class="welcome">
     <div>
@@ -9,7 +8,6 @@
       </h1>
     </div>
 
-    <!-- Si l'utilisateur a une photo on l'affiche, sinon on met son initiale -->
     <button class="avatar" @click="emit('avatar')">
       <img v-if="imageUrl" :src="imageUrl" alt="Avatar" />
       <span v-else>{{ firstName.charAt(0) }}</span>
@@ -18,14 +16,11 @@
 </template>
 
 <script setup lang="ts">
-
-// Les infos viennent de la page qui utilise ce composant
 defineProps<{
   firstName: string;
   imageUrl?: string;
 }>();
 
-// Quand on clique sur l'avatar, on prévient la page
 const emit = defineEmits(['avatar']);
 </script>
 
@@ -70,7 +65,7 @@ const emit = defineEmits(['avatar']);
   background: linear-gradient(135deg, var(--cotton-candy), var(--berry-crush));
   color: white;
   font-weight: 700;
-  text-transform: uppercase; /* met l'initiale en majuscule */
+  text-transform: uppercase;
 }
 
 .avatar img {

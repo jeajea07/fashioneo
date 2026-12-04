@@ -1,4 +1,3 @@
-<!-- src/components/MessagesButton.vue — accès direct aux messages et commandes -->
 <template>
   <button class="round" :aria-label="label" @click="router.push('/messages')">
     <ion-icon :icon="chatbubbleEllipsesOutline" />

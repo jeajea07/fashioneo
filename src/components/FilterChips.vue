@@ -1,4 +1,3 @@
-<!-- src/components/FilterChips.vue -->
 <template>
   <div class="chips">
     <button
@@ -14,13 +13,11 @@
 </template>
 
 <script setup lang="ts">
-// La liste des choix et le choix actuel viennent de la page
 defineProps<{
   options: string[];
   selected: string;
 }>();
 
-// Quand on clique sur un chip, on prévient la page
 const emit = defineEmits(['select']);
 </script>
 
@@ -29,16 +26,16 @@ const emit = defineEmits(['select']);
   display: flex;
   gap: 8px;
   padding: 0 18px;
-  overflow-x: auto;          /* défilement horizontal */
-  scrollbar-width: none;     /* cache la barre de défilement (Firefox) */
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
 .chips::-webkit-scrollbar {
-  display: none;             /* cache la barre de défilement (Chrome, Android) */
+  display: none;
 }
 
 .chips .fo-chip {
-  flex-shrink: 0;            /* les chips gardent leur taille et ne s'écrasent pas */
+  flex-shrink: 0;
   font-family: inherit;
 }
 </style>

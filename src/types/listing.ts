@@ -1,5 +1,3 @@
-// src/types/listing.ts
-// Une annonce gérée par son vendeur (écran Vendre / Mon annonce)
 import type { Timestamp } from 'firebase/firestore';
 
 import type { Clothes } from './clothes';
@@ -12,7 +10,6 @@ export const statusLabels: Record<ListingStatus, string> = {
   vendu: 'Vendu',
 };
 
-// Le vêtement + les champs propres à la vente (absents des anciennes annonces)
 export type Listing = Clothes & {
   status?: ListingStatus;
   views?: number;
@@ -21,7 +18,6 @@ export type Listing = Clothes & {
   updatedAt?: Timestamp;
 };
 
-// Les champs remplis dans le formulaire
 export interface ListingFields {
   title: string;
   description: string;

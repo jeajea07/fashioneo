@@ -1,4 +1,3 @@
-<!-- src/views/SellPage.vue — Vendre une pièce -->
 <template>
   <ion-page>
     <ion-content>
@@ -39,7 +38,7 @@ const { firebaseUser } = useAuth();
 const { showToast } = useToast();
 
 const form = ref<InstanceType<typeof ListingForm> | null>(null);
-const formKey = ref(0); // changer la clé recrée un formulaire vide
+const formKey = ref(0);
 const saving = ref(false);
 
 async function onPublish(fields: ListingFields, photos: string[]) {
@@ -54,7 +53,7 @@ async function onPublish(fields: ListingFields, photos: string[]) {
     ionRouter.navigate('/my-clothes/' + id, 'forward', 'push');
   } catch (error) {
     console.error(error);
-    form.value?.setError(sellErrorMessage(error)); // le formulaire reste rempli
+    form.value?.setError(sellErrorMessage(error));
   } finally {
     saving.value = false;
   }
@@ -63,6 +62,6 @@ async function onPublish(fields: ListingFields, photos: string[]) {
 
 <style scoped>
 .sell {
-  padding-bottom: 110px; /* place pour la barre de navigation */
+  padding-bottom: 110px;
 }
 </style>

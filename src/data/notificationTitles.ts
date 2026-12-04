@@ -1,5 +1,3 @@
-// src/data/notificationTitles.ts
-// Titre affiché pour chaque type de notification (page, bannière, barre du téléphone)
 import type { NotificationType } from '@/types/notification';
 
 export const notificationTitles: Record<NotificationType, string> = {

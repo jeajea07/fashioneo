@@ -1,4 +1,3 @@
-<!-- src/views/MyListingPage.vue — Mon annonce : voir, modifier, supprimer (/my-clothes/:id) -->
 <template>
   <ion-page>
     <ion-content>
@@ -16,7 +15,6 @@
           <button class="pf-btn ghost" @click="ionRouter.navigate('/profile', 'back', 'replace')">Retour au profil</button>
         </div>
 
-        <!-- Mode édition -->
         <ListingForm
           v-else-if="editing"
           ref="form"
@@ -30,7 +28,6 @@
           @cancel="editing = false"
         />
 
-        <!-- Mode lecture -->
         <template v-else>
           <div class="owner-banner">
             Votre annonce
@@ -75,7 +72,6 @@
             </div>
           </div>
 
-          <!-- Changement rapide du statut -->
           <div class="pf-panel">
             <h3>Statut</h3>
             <div class="pf-chips">

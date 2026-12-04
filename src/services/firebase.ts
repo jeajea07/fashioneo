@@ -1,27 +1,30 @@
-// src/services/firebase.ts
 import { initializeApp } from 'firebase/app';
-import { initializeAuth, indexedDBLocalPersistence } from 'firebase/auth';
-import { getFirestore } from 'firebase/firestore';
-import { getStorage } from 'firebase/storage';
+import { connectAuthEmulator, indexedDBLocalPersistence, initializeAuth } from 'firebase/auth';
+import { connectFirestoreEmulator, getFirestore } from 'firebase/firestore';
+import { connectStorageEmulator, getStorage } from 'firebase/storage';
 
-const firebaseConfig = {
+const app = initializeApp({
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
   projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
   storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
   messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
-};
+});
 
-// Initialise Firebase une seule fois pour toute l'application
-const app = initializeApp(firebaseConfig);
-
-// Services utilisés dans Fashioneo
-// initializeAuth (au lieu de getAuth) : getAuth peut bloquer dans la WebView Android.
-// indexedDB garde la session : l'utilisateur reste connecté après fermeture de l'app.
+// initializeAuth garde la session sur Android (getAuth peut bloquer dans la WebView)
 export const auth = initializeAuth(app, { persistence: indexedDBLocalPersistence });
-export const db = getFirestore(app);    // base de données (annonces, users, favoris...)
-export const storage = getStorage(app); // photos des vêtements (voir la remarque sur le plan Blaze)
+export const db = getFirestore(app);
+export const storage = getStorage(app);
 
-export default app; // exporte ce fichier donc pas besoin d'acolades
+// Un envoi de photo qui échoue s'arrête après 20 s (au lieu de plusieurs minutes)
+storage.maxUploadRetryTime = 20000;
+storage.maxOperationRetryTime = 20000;
 
+if (import.meta.env.VITE_USE_EMULATOR === 'true') {
+  connectAuthEmulator(auth, 'http://localhost:9099', { disableWarnings: true });
+  connectFirestoreEmulator(db, 'localhost', 8085);
+  connectStorageEmulator(storage, 'localhost', 9199);
+}
+
+export default app;

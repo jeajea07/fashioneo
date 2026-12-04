@@ -1,4 +1,3 @@
-<!-- src/views/SettingsPage.vue — Paramètres -->
 <template>
   <ion-page>
     <ion-content>
@@ -68,7 +67,6 @@ const notif = computed<NotificationSettings>(
     profile.value?.notificationSettings ?? { messages: true, colorMatches: true, priceDrops: false }
 );
 
-// Le compte a un mot de passe (pas seulement Google)
 const hasPassword = computed(
   () => firebaseUser.value?.providerData.some((p) => p.providerId === 'password') ?? false
 );
