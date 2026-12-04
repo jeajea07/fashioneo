@@ -10,7 +10,7 @@
         </div>
 
         <template v-else>
-          <ProfileHeader :user="seller" show-back @back="goBack" />
+          <ProfileHeader :user="seller" show-back @back="goBack('/home')" />
 
           <div class="section-heading">
             <h2 class="fo-title">En vente</h2>
@@ -43,6 +43,7 @@ import { useRoute, useRouter } from 'vue-router';
 import ClothesCard from '@/components/ClothesCard.vue';
 import ProfileHeader from '@/components/ProfileHeader.vue';
 import { useFavorites } from '@/composables/useFavorites';
+import { useGoBack } from '@/composables/useGoBack';
 import { currentUser } from '@/data/currentUser';
 import type { ClothesWithStatus } from '@/services/profileService';
 import { getClothingsBySeller } from '@/services/profileService';
@@ -53,6 +54,7 @@ import '@/theme/forms.css';
 const route = useRoute();
 const router = useRouter();
 const ionRouter = useIonRouter();
+const { goBack } = useGoBack();
 const { favorites, toggleFavorite } = useFavorites();
 
 const seller = ref<User | null>(null);
@@ -74,10 +76,6 @@ onIonViewWillEnter(async () => {
   }
 });
 
-function goBack() {
-  if (ionRouter.canGoBack()) ionRouter.back();
-  else ionRouter.navigate('/home', 'back', 'replace');
-}
 </script>
 
 <style scoped>

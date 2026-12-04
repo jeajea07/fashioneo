@@ -6,9 +6,10 @@
 </template>
 
 <script setup lang="ts">
-import { IonApp, IonRouterOutlet } from '@ionic/vue';
+import { App as CapacitorApp } from '@capacitor/app';
+import { IonApp, IonRouterOutlet, useBackButton, useIonRouter } from '@ionic/vue';
 import { watch } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 
 import BottomNav from '@/components/BottomNav.vue';
 import { notificationRoute, useNotifications } from '@/composables/useNotifications';
@@ -17,6 +18,8 @@ import { registerPush, unregisterPush } from '@/services/pushService';
 import { initSystemNotifications } from '@/services/systemNotifier';
 
 const router = useRouter();
+const route = useRoute();
+const ionRouter = useIonRouter();
 
 useNotifications();
 
@@ -37,4 +40,18 @@ watch(
   },
   { immediate: true }
 );
+
+// Bouton retour d'Android :
+// 1. s'il y a une page précédente, on y revient
+// 2. sinon, depuis Profil ou Vendre, on revient à l'Accueil
+// 3. depuis l'Accueil (ou la connexion), on quitte l'app
+useBackButton(10, (processNextHandler) => {
+  if (ionRouter.canGoBack()) {
+    processNextHandler();
+  } else if (route.path === '/home' || route.path === '/auth') {
+    CapacitorApp.exitApp();
+  } else {
+    router.replace('/home');
+  }
+});
 </script>

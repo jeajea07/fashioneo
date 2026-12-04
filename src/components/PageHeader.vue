@@ -14,8 +14,10 @@
 </template>
 
 <script setup lang="ts">
-import { IonIcon, useIonRouter } from '@ionic/vue';
+import { IonIcon } from '@ionic/vue';
 import { arrowBackOutline } from 'ionicons/icons';
+
+import { useGoBack } from '@/composables/useGoBack';
 
 const props = defineProps<{
   title: string;
@@ -25,11 +27,10 @@ const props = defineProps<{
   noBack?: boolean;
 }>();
 
-const ionRouter = useIonRouter();
+const { goBack: back } = useGoBack();
 
 function goBack() {
-  if (ionRouter.canGoBack()) ionRouter.back();
-  else ionRouter.navigate(props.fallback ?? '/profile', 'back', 'replace');
+  back(props.fallback ?? '/profile');
 }
 </script>
 

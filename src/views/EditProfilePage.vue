@@ -109,7 +109,7 @@
 
 <script setup lang="ts">
 import {
-  IonPage, IonContent, IonIcon, IonSpinner, onIonViewWillEnter, onIonViewDidEnter, useIonRouter,
+  IonPage, IonContent, IonIcon, IonSpinner, onIonViewWillEnter, onIonViewDidEnter,
 } from '@ionic/vue';
 import { cameraOutline } from 'ionicons/icons';
 import { reactive, ref } from 'vue';
@@ -117,6 +117,7 @@ import { useRoute } from 'vue-router';
 
 import PageHeader from '@/components/PageHeader.vue';
 import { useAuth } from '@/composables/useAuth';
+import { useGoBack } from '@/composables/useGoBack';
 import { usePhotoPicker } from '@/composables/usePhotoPicker';
 import { useToast } from '@/composables/useToast';
 import { categories } from '@/data/categories';
@@ -126,7 +127,7 @@ import { BIO_MAX, validateProfile } from '@/utils/profileValidation';
 import '@/theme/forms.css';
 
 const route = useRoute();
-const ionRouter = useIonRouter();
+const { goBack } = useGoBack();
 const { profile, saveProfile } = useAuth();
 const { pickPhoto } = usePhotoPicker();
 const { showToast } = useToast();
@@ -178,7 +179,7 @@ async function onPickPhoto() {
 }
 
 function cancel() {
-  ionRouter.navigate('/profile', 'back', 'replace');
+  goBack('/profile');
 }
 
 async function onSave() {
@@ -212,7 +213,7 @@ async function onSave() {
     });
 
     showToast('Profil mis à jour.');
-    ionRouter.navigate('/profile', 'back', 'replace');
+    goBack('/profile');
   } catch (e) {
     console.error(e);
     error.value = 'Enregistrement impossible. Vérifie ta connexion.';
