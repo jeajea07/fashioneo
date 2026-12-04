@@ -70,6 +70,7 @@ import type { Unsubscribe } from 'firebase/firestore';
 import HomeHeader from '@/components/HomeHeader.vue';
 import { currentUser } from '@/data/currentUser';
 import { useCatalog } from '@/composables/useCatalog';
+import { useInbox } from '@/composables/useInbox';
 import { userInfo } from '@/composables/useUsers';
 import { bumpCounter } from '@/services/clothingService';
 import {
@@ -83,6 +84,7 @@ const route = useRoute();
 const router = useRouter();
 const { showToast } = useToast();
 const { findById } = useCatalog();
+const { markConversationRead } = useInbox();
 
 // L'adresse est /chat/idDuVêtement/idDeLAcheteur
 const clothingId = route.params.clothingId as string;
@@ -121,7 +123,11 @@ async function start() {
     await ensureConversation(clothingId, sellerId.value, buyerId);
     unsubscribe = listenMessages(
       conversation,
-      (list) => (messages.value = list),
+      (list) => {
+        messages.value = list;
+        // Conversation à l'écran : ses notifications sont lues
+        markConversationRead(clothingId, buyerId).catch(() => {});
+      },
       (error) => {
         console.error(error);
         showToast('Conversation indisponible.');
@@ -161,6 +167,7 @@ async function sendText(text: string, notify = true) {
     buyerId,
     senderId: currentUser.id,
     text,
+    clothingTitle: clothes.value?.title,
   });
 
   // Nouvelle conversation : compteur "messages" de l'annonce

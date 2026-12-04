@@ -30,7 +30,7 @@ export function notificationRoute(n: {
   if (['offer', 'message', 'order', 'payment', 'delivery'].includes(type) && n.clothingId && n.buyerId) {
     return `/chat/${n.clothingId}/${n.buyerId}`;
   }
-  if (type === 'order') return '/deliveries';
+  if (type === 'order') return '/orders';
   if (type === 'favorite' && n.clothingId) return `/my-clothes/${n.clothingId}`;
   if (n.clothingId) return `/clothes/${n.clothingId}`;
   return '/notifications';

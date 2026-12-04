@@ -48,10 +48,16 @@ export function listenSellerDeliveries(
   );
 }
 
-export async function updateDelivery(
-  id: string,
-  changes: Partial<Pick<Delivery, 'deliveryFee' | 'paymentReference' | 'deliveryStatus'>>
-): Promise<void> {
+// Champs que le vendeur peut modifier depuis la fiche livraison
+export type DeliveryChanges = Partial<
+  Pick<
+    Delivery,
+    | 'buyerName' | 'phone' | 'city' | 'address' | 'note' | 'deliveryFee'
+    | 'paymentReference' | 'paid' | 'deliveryStatus' | 'deliveryDate'
+  >
+>;
+
+export async function updateDelivery(id: string, changes: DeliveryChanges): Promise<void> {
   await updateDoc(doc(db, 'deliveries', id), changes);
 }
 

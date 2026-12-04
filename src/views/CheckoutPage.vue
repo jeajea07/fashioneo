@@ -201,6 +201,7 @@ async function confirmOrder() {
       sellerId: item.sellerId,
       buyerId: currentUser.id,
       senderId: currentUser.id,
+      clothingTitle: item.title,
       text: `Bonjour, je viens de commander « ${item.title} ». Peux-tu m'envoyer le total avec les frais de livraison ?`,
     });
 

@@ -1,497 +1,231 @@
-<!-- src/views/DeliveriesPage.vue -->
+<!-- src/views/DeliveriesPage.vue — Mes livraisons : liste avec tri, accès à la fiche -->
 <template>
   <ion-page>
     <ion-content>
-      <div class="deliveries">
-        <HomeHeader
-          logo-src="/logo.png"
-          show-back
-          @back="router.back()"
+      <div class="pf-page deliveries">
+        <PageHeader
+          eyebrow="Suivi des envois"
+          title="Mes livraisons"
+          subtitle="Suis chaque colis, du paiement à la remise au client."
+          fallback="/profile"
         />
 
-        <div class="content">
-          <h1 class="fo-title">Mes livraisons</h1>
-          <p class="subtitle">{{ myDeliveries.length }} commande(s) à gérer</p>
+        <!-- Boutons de tri -->
+        <div class="chips">
+          <button
+            v-for="f in filters"
+            :key="f.value"
+            class="chip"
+            :class="{ active: filter === f.value }"
+            @click="filter = f.value"
+          >
+            {{ f.label }} <span class="n">{{ countFor(f.value) }}</span>
+          </button>
+        </div>
 
-          <p v-if="myDeliveries.length === 0" class="empty">Aucune commande pour le moment.</p>
+        <div v-if="loading" class="center"><ion-spinner name="crescent" /></div>
 
-          <!-- Le tableau défile de gauche à droite sur téléphone -->
-          <div v-else class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Client</th>
-                  <th>Adresse</th>
-                  <th>Produit</th>
-                  <th>Montant total</th>
-                  <th>Référence</th>
-                  <th>Paiement</th>
-                  <th>Livraison</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="delivery in myDeliveries" :key="delivery.id">
-                  <td>
-                    <strong>{{ delivery.buyerName }}</strong>
-                    <small>{{ delivery.phone }}</small>
-                    <button class="btn-chat" @click="openChat(delivery)">Chat</button>
-                  </td>
-                  <td>
-                    {{ delivery.address }}
-                    <small>{{ delivery.city }}</small>
-                    <small v-if="delivery.note">Note : {{ delivery.note }}</small>
-                  </td>
-                  <td>{{ delivery.productTitle }}</td>
-                  <td>
-                    <strong>{{ format(total(delivery)) }} Ar</strong>
-                    <small v-if="delivery.deliveryFee === null">frais à définir</small>
-                    <small v-else>dont {{ format(delivery.deliveryFee) }} Ar de livraison</small>
-                  </td>
-                  <td>{{ delivery.paymentReference || '—' }}</td>
-                  <td>
-                    <span class="status" :class="isPaid(delivery) ? 'status--ok' : 'status--wait'">
-                      {{ isPaid(delivery) ? 'Payé' : 'Non payé' }}
-                    </span>
-                  </td>
-                  <td>
-                    <span class="status" :class="delivery.deliveryStatus === 'termine' ? 'status--ok' : 'status--progress'">
-                      {{ delivery.deliveryStatus === 'termine' ? 'Terminé' : 'En cours' }}
-                    </span>
-                  </td>
-                  <td class="actions">
-                    <button class="btn-edit" @click="openEdit(delivery)">Modifier</button>
-                    <button class="btn-delete" @click="confirmDelete(delivery)">Supprimer</button>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+        <div v-else-if="filtered.length === 0" class="center empty">
+          <span class="empty-icon"><ion-icon :icon="cubeOutline" /></span>
+          <p>{{ sales.length === 0 ? 'Aucune commande pour le moment.' : 'Aucune livraison dans cette catégorie.' }}</p>
+        </div>
+
+        <div v-else class="list">
+          <article v-for="d in filtered" :key="d.id" class="card">
+            <div class="client-row">
+              <span class="avatar">{{ d.buyerName.charAt(0) }}</span>
+              <span class="info">
+                <b>{{ d.buyerName }}</b>
+                <small><ion-icon :icon="locationOutline" /> {{ d.address }}, {{ d.city }}</small>
+              </span>
+            </div>
+
+            <ArticleRow :clothing-id="d.clothingId" :title="d.productTitle" :price="d.productPrice" />
+
+            <div class="foot">
+              <div class="badges">
+                <span class="badge" :class="isDeliveryPaid(d) ? 'paid' : 'unpaid'">
+                  {{ isDeliveryPaid(d) ? 'Payé' : 'Non payé' }}
+                </span>
+                <span class="badge" :class="d.deliveryStatus === 'termine' ? 'done' : 'progress'">
+                  {{ d.deliveryStatus === 'termine' ? 'Terminé' : 'En cours' }}
+                </span>
+              </div>
+              <button class="pf-btn ghost more" @click="router.push('/deliveries/' + d.id)">Voir plus</button>
+            </div>
+          </article>
         </div>
       </div>
-
-      <!-- Fenêtre de modification -->
-      <ion-modal :is-open="isOpen" @didDismiss="closeEdit">
-        <ion-content>
-          <div v-if="editing" class="modal-body">
-            <h2 class="fo-title">Modifier la livraison</h2>
-            <p class="modal-recap">
-              {{ editing.productTitle }} · {{ editing.buyerName }}<br />
-              Article : {{ format(editing.productPrice) }} Ar
-            </p>
-
-            <div class="form">
-              <ion-input
-                v-model="form.fee"
-                class="fo-field"
-                type="number"
-                label="Frais de livraison (Ar)"
-                label-placement="floating"
-                fill="outline"
-              />
-
-              <p class="total">Total à payer : <strong>{{ format(modalTotal) }} Ar</strong></p>
-
-              <ion-input
-                v-model="form.reference"
-                class="fo-field"
-                label="Référence de la transaction (Mvola / Orange Money)"
-                label-placement="floating"
-                fill="outline"
-              />
-              <p class="help">
-                Laisse vide tant que le client n'a pas payé. Dès qu'une référence est saisie,
-                la commande est « Payée ».
-              </p>
-            </div>
-
-            <p class="form-label">Statut de livraison</p>
-            <div class="chips-box">
-              <FilterChips
-                :options="['En cours', 'Terminé']"
-                :selected="form.status"
-                @select="(value: string) => (form.status = value)"
-              />
-            </div>
-
-            <ion-button expand="block" color="primary" @click="save(false)">
-              Enregistrer
-            </ion-button>
-            <ion-button expand="block" color="secondary" @click="save(true)">
-              Enregistrer et envoyer le total au client
-            </ion-button>
-            <ion-button expand="block" fill="clear" color="primary" @click="isOpen = false">
-              Annuler
-            </ion-button>
-          </div>
-        </ion-content>
-      </ion-modal>
     </ion-content>
   </ion-page>
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted, onUnmounted } from 'vue';
-import type { Unsubscribe } from 'firebase/firestore';
+import { IonPage, IonContent, IonIcon, IonSpinner } from '@ionic/vue';
+import { cubeOutline, locationOutline } from 'ionicons/icons';
+import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { IonPage, IonContent, IonModal, IonInput, IonButton, alertController } from '@ionic/vue';
-import HomeHeader from '@/components/HomeHeader.vue';
-import FilterChips from '@/components/FilterChips.vue';
-import { sendChatMessage } from '@/services/chatService';
-import { deleteDelivery, listenSellerDeliveries, updateDelivery } from '@/services/deliveryService';
-import { currentUser } from '@/data/currentUser';
-import { sendNotification } from '@/services/notificationService';
-import { useToast } from '@/composables/useToast';
-import { Delivery } from '@/types/delivery';
+
+import ArticleRow from '@/components/ArticleRow.vue';
+import PageHeader from '@/components/PageHeader.vue';
+import { useInbox } from '@/composables/useInbox';
+import type { Delivery } from '@/types/delivery';
+import { isDeliveryPaid } from '@/types/delivery';
+import '@/theme/forms.css';
+
+type Filter = 'toutes' | 'en_cours' | 'termine' | 'non_paye';
 
 const router = useRouter();
-const { showToast } = useToast();
+// Les commandes de MES ventes, en temps réel
+const { sales, loading } = useInbox();
 
-// Seulement les livraisons de MES ventes (Firestore, en temps réel)
-const myDeliveries = ref<Delivery[]>([]);
-let unsubscribe: Unsubscribe | null = null;
+const filters: { value: Filter; label: string }[] = [
+  { value: 'toutes', label: 'Toutes' },
+  { value: 'en_cours', label: 'En cours' },
+  { value: 'termine', label: 'Terminées' },
+  { value: 'non_paye', label: 'Non payées' },
+];
+const filter = ref<Filter>('toutes');
 
-onMounted(() => {
-  unsubscribe = listenSellerDeliveries(
-    currentUser.id,
-    (list) => (myDeliveries.value = list),
-    (error) => {
-      console.error(error);
-      showToast('Livraisons indisponibles. Vérifie ta connexion.');
-    }
-  );
-});
-onUnmounted(() => unsubscribe?.());
-
-// ---------- Petites fonctions d'affichage ----------
-function format(amount: number) {
-  return amount.toLocaleString('fr-FR');
+function matches(d: Delivery, f: Filter): boolean {
+  if (f === 'en_cours') return d.deliveryStatus === 'en_cours';
+  if (f === 'termine') return d.deliveryStatus === 'termine';
+  if (f === 'non_paye') return !isDeliveryPaid(d);
+  return true;
 }
 
-// Payé = la référence de transaction n'est pas vide
-function isPaid(delivery: Delivery) {
-  return delivery.paymentReference.trim() !== '';
-}
-
-// Montant total = prix de l'article + frais de livraison
-function total(delivery: Delivery) {
-  return delivery.productPrice + (delivery.deliveryFee ?? 0);
-}
-
-function openChat(delivery: Delivery) {
-  router.push('/chat/' + delivery.clothingId + '/' + delivery.buyerId);
-}
-
-// ---------- Modifier ----------
-const isOpen = ref(false);
-const editing = ref<Delivery | null>(null);
-
-const form = reactive({
-  fee: '',
-  reference: '',
-  status: 'En cours',
-});
-
-// Total affiché dans la fenêtre, mis à jour pendant la saisie des frais
-const modalTotal = computed(() =>
-  editing.value ? editing.value.productPrice + (Number(form.fee) || 0) : 0
-);
-
-function openEdit(delivery: Delivery) {
-  editing.value = delivery;
-  form.fee = delivery.deliveryFee === null ? '' : String(delivery.deliveryFee);
-  form.reference = delivery.paymentReference;
-  form.status = delivery.deliveryStatus === 'termine' ? 'Terminé' : 'En cours';
-  isOpen.value = true;
-}
-
-function closeEdit() {
-  isOpen.value = false;
-}
-
-// sendTotal = true : on envoie aussi le total au client par chat + push
-async function save(sendTotal: boolean) {
-  const delivery = editing.value;
-  if (!delivery) return;
-
-  const fee = form.fee.trim() === '' ? null : Number(form.fee);
-
-  if (fee !== null && (isNaN(fee) || fee < 0)) {
-    showToast('Les frais de livraison ne sont pas valides.');
-    return;
-  }
-  if (sendTotal && fee === null) {
-    showToast("Entre d'abord les frais de livraison.");
-    return;
-  }
-
-  const changes = {
-    deliveryFee: fee,
-    paymentReference: form.reference.trim(),
-    deliveryStatus: (form.status === 'Terminé' ? 'termine' : 'en_cours') as Delivery['deliveryStatus'],
-  };
-
-  const becamePaid = !delivery.paymentReference.trim() && changes.paymentReference !== '';
-  const becameDelivered = delivery.deliveryStatus !== 'termine' && changes.deliveryStatus === 'termine';
-
-  try {
-    await updateDelivery(delivery.id, changes);
-
-    // Prévenir l'acheteur des changements importants
-    if (becamePaid) {
-      sendNotification({
-        userId: delivery.buyerId,
-        type: 'payment',
-        message: `Paiement reçu pour « ${delivery.productTitle} ». Merci !`,
-        clothingId: delivery.clothingId,
-        buyerId: delivery.buyerId,
-      }).catch(() => {});
-    }
-    if (becameDelivered) {
-      sendNotification({
-        userId: delivery.buyerId,
-        type: 'delivery',
-        message: `Ta commande « ${delivery.productTitle} » a été livrée.`,
-        clothingId: delivery.clothingId,
-        buyerId: delivery.buyerId,
-      }).catch(() => {});
-    }
-    if (sendTotal) {
-      await sendTotalToBuyer({ ...delivery, ...changes });
-      showToast('Total envoyé au client.');
-    } else {
-      showToast('Livraison modifiée.');
-    }
-    closeEdit();
-  } catch (error) {
-    console.error(error);
-    showToast('Modification non enregistrée. Vérifie ta connexion.');
-  }
-}
-
-// Envoie le détail du total dans le chat, avec une notification push
-async function sendTotalToBuyer(delivery: Delivery) {
-  const fee = delivery.deliveryFee ?? 0;
-  const totalAmount = delivery.productPrice + fee;
-
-  const text =
-    `Bonjour ${delivery.buyerName}, voici le détail de ta commande « ${delivery.productTitle} » :\n` +
-    `- Article : ${format(delivery.productPrice)} Ar\n` +
-    `- Livraison : ${format(fee)} Ar\n` +
-    `- Total à payer : ${format(totalAmount)} Ar\n` +
-    `Comment préfères-tu payer : Mvola, Orange Money ou à la livraison ?`;
-
-  await sendChatMessage({
-    clothingId: delivery.clothingId,
-    sellerId: delivery.sellerId,
-    buyerId: delivery.buyerId,
-    senderId: currentUser.id,
-    text,
-  });
-
-  sendNotification({
-    userId: delivery.buyerId,
-    type: 'payment',
-    message: `${currentUser.firstName} t'a envoyé le total à payer : ${format(totalAmount)} Ar`,
-    clothingId: delivery.clothingId,
-    buyerId: delivery.buyerId,
-    amount: totalAmount,
-  }).catch(() => {});
-}
-
-// ---------- Supprimer ----------
-async function confirmDelete(delivery: Delivery) {
-  const alert = await alertController.create({
-    header: 'Supprimer cette livraison ?',
-    message: `Commande de ${delivery.buyerName} pour « ${delivery.productTitle} ».`,
-    buttons: [
-      { text: 'Annuler', role: 'cancel' },
-      {
-        text: 'Supprimer',
-        role: 'destructive',
-        handler: () => {
-          deleteDelivery(delivery.id)
-            .then(() => showToast('Livraison supprimée.'))
-            .catch(() => showToast('Suppression impossible. Vérifie ta connexion.'));
-        },
-      },
-    ],
-  });
-  await alert.present();
-}
+const filtered = computed(() => sales.value.filter((d) => matches(d, filter.value)));
+const countFor = (f: Filter) => sales.value.filter((d) => matches(d, f)).length;
 </script>
 
 <style scoped>
-.deliveries {
-  max-width: 520px;
-  min-height: 100%;
-  margin: 0 auto;
-  background: var(--surface);
-}
-
-.content {
-  padding: 18px 18px 110px;
-}
-
-.content h1 {
-  margin: 0;
-  font-size: 1.4rem;
-}
-
-.subtitle {
-  margin: 4px 0 16px;
-  color: var(--night-bordeaux);
-  font-size: 0.8rem;
-  opacity: 0.7;
-}
-
-.empty {
-  padding: 30px 0;
-  color: var(--night-bordeaux);
-  text-align: center;
-}
-
-/* Tableau */
-.table-wrap {
+.chips {
+  display: flex;
+  gap: 8px;
   overflow-x: auto;
-  border: 1px solid rgba(165, 56, 96, 0.2);
-  border-radius: 16px;
+  padding: 14px 18px 4px;
+  scrollbar-width: none;
 }
 
-table {
-  width: 100%;
-  min-width: 820px;
-  border-collapse: collapse;
-  color: var(--night-bordeaux);
-  font-size: 0.78rem;
-}
-
-th {
-  padding: 10px 12px;
-  background: var(--soft-apricot);
-  font-weight: 700;
-  text-align: left;
-  white-space: nowrap;
-}
-
-td {
-  padding: 10px 12px;
-  border-top: 1px solid rgba(165, 56, 96, 0.12);
-  vertical-align: top;
-}
-
-td small {
-  display: block;
-  margin-top: 2px;
-  font-size: 0.7rem;
-  opacity: 0.65;
-}
-
-/* Pastilles de statut */
-.status {
-  display: inline-block;
-  padding: 3px 10px;
+.chip {
+  flex-shrink: 0;
+  padding: 8px 14px;
+  border: 1px solid rgba(165, 56, 96, 0.25);
   border-radius: 999px;
-  font-size: 0.7rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.status--ok {
-  background: #d8f0dc;
-  color: #1f6b33;
-}
-
-.status--wait {
-  background: var(--cotton-candy);
+  background: var(--surface);
   color: var(--night-bordeaux);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
 }
 
-.status--progress {
-  background: var(--soft-apricot);
-  color: var(--berry-crush);
-}
-
-/* Boutons du tableau */
-.actions {
-  white-space: nowrap;
-}
-
-.btn-edit,
-.btn-delete,
-.btn-chat {
-  padding: 6px 10px;
-  border: 0;
-  border-radius: 999px;
-  font-family: inherit;
-  font-size: 0.7rem;
-  font-weight: 700;
-}
-
-.btn-edit {
-  margin-right: 6px;
-  background: var(--berry-crush);
+.chip.active {
+  border-color: var(--night-bordeaux);
+  background: var(--night-bordeaux);
   color: white;
 }
 
-.btn-delete {
-  background: #fde2e2;
-  color: #b3261e;
+.n {
+  margin-left: 4px;
+  opacity: 0.6;
 }
 
-.btn-chat {
-  margin-top: 6px;
-  background: var(--soft-apricot);
+.center {
+  display: grid;
+  gap: 8px;
+  place-items: center;
+  padding: 50px 24px;
+  color: rgba(69, 9, 32, 0.7);
+  text-align: center;
+}
+
+.empty-icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #fff0ef;
   color: var(--berry-crush);
+  font-size: 1.8rem;
 }
 
-/* Fenêtre de modification */
-.modal-body {
-  padding: 24px 18px 40px;
-}
-
-.modal-body h2 {
-  margin: 0 0 8px;
-  font-size: 1.3rem;
-}
-
-.modal-recap {
-  margin: 0 0 16px;
-  padding: 10px 12px;
-  border-radius: 14px;
-  background: var(--soft-apricot);
-  color: var(--night-bordeaux);
-  font-size: 0.82rem;
-  line-height: 1.5;
-}
-
-.form {
+.list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 13px;
+  padding: 12px 18px 0;
 }
 
-.total {
-  margin: 0;
-  color: var(--berry-crush);
-  font-size: 0.95rem;
+.card {
+  padding: 14px;
+  border: 1px solid #f6e8e2;
+  border-radius: 18px;
+  background: white;
+  box-shadow: 0 6px 18px rgba(69, 9, 32, 0.07);
 }
 
-.help {
-  margin: 0;
-  color: var(--night-bordeaux);
-  font-size: 0.75rem;
-  opacity: 0.7;
+.client-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
 }
 
-.form-label {
-  margin: 16px 0 8px;
-  color: var(--night-bordeaux);
-  font-size: 0.85rem;
+.avatar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--cotton-candy), var(--berry-crush));
+  color: white;
   font-weight: 700;
 }
 
-.chips-box {
-  margin: 0 -18px 16px;
+.info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  color: var(--night-bordeaux);
+}
+
+.info small {
+  overflow: hidden;
+  color: rgba(69, 9, 32, 0.6);
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.badge {
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.badge.paid,
+.badge.done { background: #e1f6ed; color: #1f7a5a; }
+.badge.unpaid { background: #ffe2e2; color: #b02a4f; }
+.badge.progress { background: #fff0bf; color: #765b14; }
+
+.more {
+  width: auto;
+  min-height: 40px;
+  font-size: 0.82rem;
 }
 </style>

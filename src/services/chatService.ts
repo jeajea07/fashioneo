@@ -38,8 +38,20 @@ export async function sendChatMessage(params: {
   buyerId: string;
   senderId: string;
   text: string;
+  clothingTitle?: string;
 }): Promise<void> {
   await ensureConversation(params.clothingId, params.sellerId, params.buyerId);
+  // Aperçu affiché dans la liste des messages
+  await setDoc(
+    doc(db, 'chats', conversationId(params.clothingId, params.buyerId)),
+    {
+      lastMessage: params.text.slice(0, 200),
+      lastSenderId: params.senderId,
+      ...(params.clothingTitle ? { clothingTitle: params.clothingTitle } : {}),
+      updatedAt: serverTimestamp(),
+    },
+    { merge: true }
+  );
   await addDoc(collection(db, 'chats', conversationId(params.clothingId, params.buyerId), 'messages'), {
     text: params.text,
     senderId: params.senderId,

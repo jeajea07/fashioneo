@@ -8,14 +8,18 @@
       <img :src="logoSrc" alt="fashioneo" class="home-logo" />
     </div>
 
-    <!-- La cloche ouvre la page Notifications et affiche le nombre de non lues -->
-    <NotificationBell />
+    <!-- Messages / commandes et notifications -->
+    <div class="actions">
+      <MessagesButton />
+      <NotificationBell />
+    </div>
   </header>
 </template>
 
 <script setup lang="ts">
 import { IonIcon } from '@ionic/vue';
 import { arrowBackOutline } from 'ionicons/icons';
+import MessagesButton from '@/components/MessagesButton.vue';
 import NotificationBell from '@/components/NotificationBell.vue';
 
 // Le chemin du logo est donné par la page qui utilise ce composant
@@ -32,6 +36,11 @@ const emit = defineEmits(['back']);
   align-items: center;
   justify-content: space-between;
   padding: 16px 18px;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
 }
 
 .left {

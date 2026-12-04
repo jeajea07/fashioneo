@@ -20,6 +20,7 @@
           <ProfileHeader :user="profile">
             <template #actions>
               <div class="cover-actions">
+                <MessagesButton />
                 <NotificationBell />
                 <button class="settings-btn" aria-label="Paramètres" @click="router.push('/settings')">
                   <ion-icon :icon="settingsOutline" />
@@ -133,6 +134,7 @@ import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import ClothesCard from '@/components/ClothesCard.vue';
+import MessagesButton from '@/components/MessagesButton.vue';
 import NotificationBell from '@/components/NotificationBell.vue';
 import ProfileHeader from '@/components/ProfileHeader.vue';
 import { useAuth } from '@/composables/useAuth';
@@ -263,7 +265,7 @@ function goSell() {
 
 .cover-actions {
   display: flex;
-  gap: 10px;
+  gap: 8px;
 }
 
 .settings-btn {

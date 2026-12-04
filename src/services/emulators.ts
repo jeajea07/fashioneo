@@ -9,7 +9,7 @@ import { auth, db, storage } from './firebase';
 
 if (import.meta.env.VITE_USE_EMULATOR === 'true') {
   connectAuthEmulator(auth, 'http://localhost:9099', { disableWarnings: true });
-  connectFirestoreEmulator(db, 'localhost', 8080);
+  connectFirestoreEmulator(db, 'localhost', 8085); // 8080 est souvent pris (Tomcat)
   connectStorageEmulator(storage, 'localhost', 9199);
   console.info('Firebase : émulateurs locaux utilisés');
 }
